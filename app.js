@@ -11,11 +11,6 @@ const MODELS = {
   'pro-20': { label: 'RTS Pro 20', rating: '20 kgf', load: () => import('./models/pro-20.js') },
   'ultra-50': { label: 'RTS Ultra 50', rating: '50 kgf', load: () => import('./models/ultra-50.js') },
 };
-const MANUALS = {
-  'compact-5': 'manuals/DynoX-RTS-Compact-5-User-Manual.pdf',
-  'pro-20': 'manuals/DynoX-RTS-Pro-20-User-Manual.pdf',
-  'ultra-50': 'manuals/DynoX-RTS-Ultra-50-User-Manual.pdf',
-};
 const DEFAULT_MODEL = 'compact-5';
 
 const MATERIALS = {
@@ -210,18 +205,7 @@ async function loadModel(id) {
   resize();
   setView('iso', false);
   setAutoRotate(true);
-  updateManualLink();
   $('loading').classList.add('done');
-}
-
-function updateManualLink() {
-  const a = $('bManual');
-  const embedded = window.RTS_MANUALS?.[cfg.id];
-  if (embedded) {
-    if (!embedded.url) embedded.url = URL.createObjectURL(new Blob([decodeB64(embedded.b64)], { type: 'application/pdf' }));
-    a.href = embedded.url;
-  } else a.href = (ASSET_BASE || '') + MANUALS[cfg.id];
-  a.setAttribute('download', `DynoX-${cfg.title.replace(/\s+/g, '-')}-User-Manual.pdf`);
 }
 
 // ---------- auto-rotate: slow turntable when a design is opened, stops on interaction ----------
