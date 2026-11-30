@@ -1,7 +1,7 @@
 // Get a Quote: customer requirement (SRS) form.
-// Sends to /api/quote (emails the sales team).
+// Sends to /api/quote (Vercel function, emails the sales team). If that endpoint is not available,
+// falls back to opening the visitor's email app with the request filled in.
 import qrcode from './vendor/qr/qrcode.mjs';
-import { getCurrentUser, getCsrfToken, openAuthModal } from './auth.js';
 
 export const RECIPIENTS = ['cmo_ira@reude.tech', 'business@reude.tech'];
 
@@ -121,53 +121,27 @@ async function submit(ev) {
   setStatus('', '');
   try {
     const res = await fetch('api/quote', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-Token': getCsrfToken()
-      },
-      body: JSON.stringify(data),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
     });
-    if (res.status === 401) {
-      closeQuote();
-      openAuthModal('login');
-      return;
-    }
-    if (!res.ok) {
-      const errJson = await res.json().catch(() => ({}));
-      throw new Error(errJson.error || String(res.status));
-    }
+    if (!res.ok) throw new Error(String(res.status));
     setStatus('ok', `Request sent to ${RECIPIENTS.join(' and ')}. The REUDE team will reply to ${data.email}.`);
     form.reset();
-  } catch (err) {
-    setStatus('warn', err.message || 'Could not send request. Please try again.');
+  } catch {
+    const subject = `DynoX quote request: ${data.model || 'thrust stand'} for ${data.organisation || data.name || ''}`.trim();
+    const body = formatRequest(data);
+    location.href = `mailto:${RECIPIENTS.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setStatus('warn', 'Your email app should open with the request filled in. Press Send there to finish. If nothing opens, email the details to business@reude.tech.');
   } finally {
     btn.disabled = false; btn.textContent = 'Send request';
   }
 }
 
 export function openQuote(modelId) {
-  if (!getCurrentUser()) {
-    sessionStorage.setItem('dynox_returnTo', 'quote');
-    openAuthModal('login');
-    return;
-  }
   const dlg = $('quote');
   lastFocus = document.activeElement;
   const sel = $('qModel');
   const map = { 'compact-5': 'RTS Compact 5 (5 kgf)', 'pro-20': 'RTS Pro 20 (20 kgf)', 'ultra-50': 'RTS Ultra 50 (50 kgf)' };
   if (modelId && map[modelId] && !sel.dataset.touched) sel.value = map[modelId];
-
-  // Pre-fill user name, email and organisation if logged in
-  const user = getCurrentUser();
-  if (user) {
-    if (user.name && !$('qName').value) $('qName').value = user.name;
-    const emailInput = $('qForm').elements.email;
-    if (user.email && emailInput && !emailInput.value) emailInput.value = user.email;
-    const orgInput = $('qForm').elements.organisation;
-    if (user.organisation && orgInput && !orgInput.value) orgInput.value = user.organisation;
-  }
-
   drawQr($('qQr'), quoteUrl(), 5, 3);
   setStatus('', '');
   dlg.hidden = false;
@@ -191,7 +165,6 @@ document.addEventListener('click', async (ev) => {
 }, true);
 
 export function initQuote(getModelId) {
-  window.__dynoxOpenQuote = () => openQuote(getModelId());
   $('qForm').addEventListener('submit', submit);
   $('qModel').addEventListener('change', (ev) => { ev.target.dataset.touched = '1'; });
   $('qClose').addEventListener('click', closeQuote);
@@ -199,20 +172,6 @@ export function initQuote(getModelId) {
   $('qQrDownload').addEventListener('click', downloadQr);
   $('quote').addEventListener('click', (ev) => { if (ev.target.id === 'quote') closeQuote(); });
   window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('quote').hidden) { ev.stopPropagation(); closeQuote(); } }, true);
-
-  // Bind bQuote dynamically when rendered by auth.js
-  window.addEventListener('dynox:auth-buttons-rendered', () => {
-    const bQuote = $('bQuote');
-    if (bQuote) {
-      bQuote.addEventListener('click', () => openQuote(getModelId()));
-    }
-  });
-
-  if (new URLSearchParams(location.search).get('quote') === '1') {
-    if (getCurrentUser()) {
-      openQuote(getModelId());
-    } else {
-      openAuthModal('login');
-    }
-  }
+  $('bQuote').addEventListener('click', () => openQuote(getModelId()));
+  if (new URLSearchParams(location.search).get('quote') === '1') openQuote(getModelId());
 }
