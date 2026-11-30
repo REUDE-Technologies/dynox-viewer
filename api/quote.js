@@ -1,7 +1,9 @@
 // Vercel serverless function: emails a DynoX quote request (SRS form) to the REUDE sales team.
-// Configure these Environment Variables in Vercel (Project > Settings > Environment Variables):
-//   SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS, MAIL_FROM (e.g. "DynoX Viewer <noreply@reude.tech>")
+// Strictly requires authenticated session. Unauthenticated requests are rejected with 401.
+// Rate limited to 5 quote submissions per user per hour.
 import nodemailer from 'nodemailer';
+import { authenticateRequest, validateCsrf, getClientIp } from '../lib/auth.js';
+import { db } from '../lib/db.js';
 
 const TO = ['cmo_ira@reude.tech', 'business@reude.tech'];
 const REQUIRED = ['name', 'organisation', 'email', 'phone', 'model'];
@@ -17,15 +19,56 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const val = (v) => (Array.isArray(v) ? v.join(', ') : String(v ?? '')).slice(0, 2000);
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Use POST' }); }
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Use POST' });
+  }
+
+  // 1. Enforce authentication
+  const auth = authenticateRequest(req);
+  if (!auth) {
+    return res.status(401).json({ error: 'You must be signed in to submit a quote request.' });
+  }
+
+  // 2. Validate CSRF token
+  if (!validateCsrf(req)) {
+    return res.status(403).json({ error: 'Invalid or missing CSRF token' });
+  }
+
+  // 3. Rate limiting per user: max 5 quotes per hour
+  const rlKey = `quote_user_${auth.user.id}`;
+  const rl = db.checkRateLimit(rlKey, 5, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return res.status(429).json({ error: 'Quote submission limit reached (max 5 per hour). Please try again later.' });
+  }
+
   const d = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   if (d.website) return res.status(200).json({ ok: true }); // honeypot
+
+  // Log activity
+  db.logActivity({
+    userId: auth.user.id,
+    name: auth.user.name,
+    email: auth.user.email,
+    authMethod: auth.user.googleSub ? 'google' : 'email',
+    event: 'quote_requested',
+    variant: d.model || '',
+    ip: getClientIp(req),
+    userAgent: req.headers['user-agent'] || ''
+  });
+
   const missing = REQUIRED.filter((k) => !String(d[k] || '').trim());
   if (missing.length) return res.status(400).json({ error: `Missing: ${missing.join(', ')}` });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return res.status(400).json({ error: 'Invalid email' });
-  if (!process.env.SMTP_HOST) return res.status(503).json({ error: 'Email is not configured' });
 
-  let text = 'DynoX quote request (SRS)\n\n';
+  // If email host is not set, log to console in development
+  if (!process.env.SMTP_HOST) {
+    console.log('\n[DEV QUOTE SUBMITTED by authenticated user', auth.user.email, ']');
+    console.log(JSON.stringify(d, null, 2));
+    return res.status(200).json({ ok: true, dev: true });
+  }
+
+  let text = `DynoX quote request (SRS) - Submitted by authenticated user ${auth.user.email}\n\n`;
   let html = '<div style="font-family:Arial,sans-serif;color:#18222d"><h2 style="color:#e8630a;margin:0 0 12px">DynoX quote request</h2>';
   for (const [sec, fields] of SECTIONS) {
     const rows = fields.filter(([k]) => val(d[k]).trim());
