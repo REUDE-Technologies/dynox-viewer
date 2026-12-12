@@ -1,0 +1,176 @@
+{
+  "5kgf": {
+    "variant": "5kgf",
+    "title": "Technical Specifications, DYNOX 5 kgf",
+    "badge": "5 kgf",
+    "pdf": "/api/datasheet/5kgf",
+    "keyParameters": [
+      { "param": "Product", "spec": "Modular propulsion testing platform for drone motors and propulsion systems" },
+      { "param": "System", "spec": "5 kgf thrust test bed with integrated DAQ PCB module" },
+      { "param": "Thrust Capacity", "spec": "Up to 5 kgf" },
+      { "param": "Motor Type", "spec": "BLDC Motor (brushless DC)" },
+      { "param": "Parameters Measured", "spec": "Thrust · Torque · RPM · Voltage · Current · Temperature · Vibration" },
+      { "param": "Derived Metrics", "spec": "System efficiency · Electrical efficiency · Mechanical efficiency" },
+      { "param": "Sampling Period", "spec": "20 ms" }
+    ],
+    "measurementRanges": [
+      { "param": "Thrust", "min": "0 kgf", "max": "5 kgf", "tolerance": "±0.5% FS", "unit": "kgf" },
+      { "param": "Torque", "min": "0 Nm", "max": "2 Nm", "tolerance": "±0.5% FS", "unit": "Nm" },
+      { "param": "RPM (optical IR)", "min": "0", "max": "25,000", "tolerance": "±1%", "unit": "RPM" },
+      { "param": "Voltage", "min": "2S", "max": "14S", "tolerance": "±0.5%", "unit": "S" },
+      { "param": "Current", "min": "5 A", "max": "150 A", "tolerance": "±0.5%", "unit": "A" },
+      { "param": "Vibration", "min": "-16 g", "max": "+16 g", "tolerance": "±1%", "unit": "g" },
+      { "param": "Temperature", "min": "-55 °C", "max": "125 °C", "tolerance": "±1 °C", "unit": "°C" },
+      { "param": "Sampling period", "min": "20 ms", "max": "20 ms", "tolerance": "n/a", "unit": "ms" }
+    ],
+    "mechanical": [
+      { "param": "Height", "spec": "554 mm" },
+      { "param": "Footprint (L × W)", "spec": "840 × 600 mm" },
+      { "param": "Weight", "spec": "TBD" },
+      { "param": "Frame material", "spec": "TBD" },
+      { "param": "Mounting / base", "spec": "TBD (base plates with floor-mount holes visible in drawings)" },
+      { "param": "Structure", "spec": "Modular frame" }
+    ],
+    "compatibility": [
+      { "param": "Motor type", "spec": "BLDC (brushless DC)" },
+      { "param": "Battery / voltage", "spec": "2S–14S" },
+      { "param": "Current", "spec": "5–150 A" },
+      { "param": "ESC", "spec": "Per BLDC motor and ESC specifications; supported ESC protocols TBD" },
+      { "param": "Motor mount", "spec": "Max motor size, screw size and spacing TBD" },
+      { "param": "Propeller", "spec": "Max propeller size TBD" },
+      { "param": "Software", "spec": "ROTRIX (monitoring and test control), ROTRIDASH (analytics and reports). Operating systems TBD." }
+    ],
+    "electronics": [
+      { "param": "Controller", "spec": "STM32 (ARM Cortex-M) microcontroller" },
+      { "param": "DAQ", "spec": "Custom PCB with signal conditioning, filtering, isolation and protection" },
+      { "param": "Load cells", "spec": "Calibrated, for thrust and torque" },
+      { "param": "Temperature and vibration", "spec": "Up to 6 thermocouples plus vibration channels" },
+      { "param": "Derived metrics", "spec": "System, electrical and mechanical efficiency" },
+      { "param": "Interfaces", "spec": "UART / USB (standard); Ethernet / Wireless (optional)" },
+      { "param": "Software features", "spec": "Real-time monitoring, automated and manual tests, live logging, performance curves, data export, AI-assisted analysis, PDF reports" },
+      { "param": "Calibration standard", "spec": "TBD" }
+    ],
+    "included": [
+      { "param": "Included", "spec": "Thrust stand, DAQ PCB, sensors, ROTRIX software (confirm exact kit contents, TBD)" }
+    ],
+    "safety": [
+      { "param": "Safety", "spec": "Eye protection and a protective enclosure recommended during tests (confirm wording, TBD)" }
+    ]
+  },
+  "20kgf": {
+    "variant": "20kgf",
+    "title": "Technical Specifications, DYNOX 20 kgf",
+    "badge": "20 kgf",
+    "pdf": "/api/datasheet/20kgf",
+    "keyParameters": [
+      { "param": "Product", "spec": "Modular propulsion testing platform for drone motors and propulsion systems" },
+      { "param": "System", "spec": "20 kgf thrust test bed with integrated DAQ PCB module" },
+      { "param": "Thrust Capacity", "spec": "Up to 20 kgf" },
+      { "param": "Motor Type", "spec": "BLDC Motor (brushless DC)" },
+      { "param": "Parameters Measured", "spec": "Thrust · Torque · RPM · Voltage · Current · Temperature · Vibration" },
+      { "param": "Derived Metrics", "spec": "System efficiency · Electrical efficiency · Mechanical efficiency" },
+      { "param": "Sampling Period", "spec": "20 ms" }
+    ],
+    "measurementRanges": [
+      { "param": "Thrust", "min": "0 kgf", "max": "20 kgf (see Note A)", "tolerance": "±0.5% FS", "unit": "kgf" },
+      { "param": "Torque", "min": "0 Nm", "max": "20 Nm", "tolerance": "±0.5% FS", "unit": "Nm" },
+      { "param": "RPM (optical IR)", "min": "0", "max": "25,000", "tolerance": "±1%", "unit": "RPM" },
+      { "param": "Voltage", "min": "2S", "max": "14S", "tolerance": "±0.5%", "unit": "S" },
+      { "param": "Current", "min": "5 A", "max": "150 A", "tolerance": "±0.5%", "unit": "A" },
+      { "param": "Vibration", "min": "-16 g", "max": "+16 g", "tolerance": "±1%", "unit": "g" },
+      { "param": "Temperature", "min": "-55 °C", "max": "125 °C", "tolerance": "±1 °C", "unit": "°C" },
+      { "param": "Sampling period", "min": "20 ms", "max": "20 ms", "tolerance": "n/a", "unit": "ms" }
+    ],
+    "mechanical": [
+      { "param": "Height", "spec": "1140 mm" },
+      { "param": "Footprint (L × W)", "spec": "1100 mm × TBD" },
+      { "param": "Weight", "spec": "TBD" },
+      { "param": "Frame material", "spec": "TBD" },
+      { "param": "Mounting / base", "spec": "TBD (base plates with floor-mount holes visible in drawings)" },
+      { "param": "Structure", "spec": "Modular frame" }
+    ],
+    "compatibility": [
+      { "param": "Motor type", "spec": "BLDC (brushless DC)" },
+      { "param": "Battery / voltage", "spec": "2S–14S" },
+      { "param": "Current", "spec": "5–150 A" },
+      { "param": "ESC", "spec": "Per BLDC motor and ESC specifications; supported ESC protocols TBD" },
+      { "param": "Motor mount", "spec": "Max motor size, screw size and spacing TBD" },
+      { "param": "Propeller", "spec": "Max propeller size TBD" },
+      { "param": "Software", "spec": "ROTRIX (monitoring and test control), ROTRIDASH (analytics and reports). Operating systems TBD." }
+    ],
+    "electronics": [
+      { "param": "Controller", "spec": "STM32 (ARM Cortex-M) microcontroller" },
+      { "param": "DAQ", "spec": "Custom PCB with signal conditioning, filtering, isolation and protection" },
+      { "param": "Load cells", "spec": "Calibrated, for thrust and torque" },
+      { "param": "Temperature and vibration", "spec": "Up to 6 thermocouples plus vibration channels" },
+      { "param": "Derived metrics", "spec": "System, electrical and mechanical efficiency" },
+      { "param": "Interfaces", "spec": "UART / USB (standard); Ethernet / Wireless (optional)" },
+      { "param": "Software features", "spec": "Real-time monitoring, automated and manual tests, live logging, performance curves, data export, AI-assisted analysis, PDF reports" },
+      { "param": "Calibration standard", "spec": "TBD" }
+    ],
+    "included": [
+      { "param": "Included", "spec": "Thrust stand, DAQ PCB, sensors, ROTRIX software (confirm exact kit contents, TBD)" }
+    ],
+    "safety": [
+      { "param": "Safety", "spec": "Eye protection and a protective enclosure recommended during tests (confirm wording, TBD)" }
+    ]
+  },
+  "50kgf": {
+    "variant": "50kgf",
+    "title": "Technical Specifications, DYNOX 50 kgf",
+    "badge": "50 kgf",
+    "pdf": "/api/datasheet/50kgf",
+    "keyParameters": [
+      { "param": "Product", "spec": "Modular propulsion testing platform for drone motors and propulsion systems" },
+      { "param": "System", "spec": "50 kgf thrust test bed with integrated DAQ PCB module" },
+      { "param": "Thrust Capacity", "spec": "Up to 50 kgf" },
+      { "param": "Motor Type", "spec": "BLDC Motor (brushless DC)" },
+      { "param": "Parameters Measured", "spec": "Thrust · Torque · RPM · Voltage · Current · Temperature · Vibration" },
+      { "param": "Derived Metrics", "spec": "System efficiency · Electrical efficiency · Mechanical efficiency" },
+      { "param": "Sampling Period", "spec": "20 ms" }
+    ],
+    "measurementRanges": [
+      { "param": "Thrust", "min": "0 kgf", "max": "50 kgf", "tolerance": "±0.5% FS", "unit": "kgf" },
+      { "param": "Torque", "min": "0 Nm", "max": "20 Nm", "tolerance": "±0.5% FS", "unit": "Nm" },
+      { "param": "RPM (optical IR)", "min": "0", "max": "25,000", "tolerance": "±1%", "unit": "RPM" },
+      { "param": "Voltage", "min": "2S", "max": "14S", "tolerance": "±0.5%", "unit": "S" },
+      { "param": "Current", "min": "5 A", "max": "150 A", "tolerance": "±0.5%", "unit": "A" },
+      { "param": "Vibration", "min": "-16 g", "max": "+16 g", "tolerance": "±1%", "unit": "g" },
+      { "param": "Temperature", "min": "-55 °C", "max": "125 °C", "tolerance": "±1 °C", "unit": "°C" },
+      { "param": "Sampling period", "min": "20 ms", "max": "20 ms", "tolerance": "n/a", "unit": "ms" }
+    ],
+    "mechanical": [
+      { "param": "Height", "spec": "780 mm" },
+      { "param": "Footprint (L × W)", "spec": "920 × 600 mm" },
+      { "param": "Weight", "spec": "TBD" },
+      { "param": "Frame material", "spec": "TBD" },
+      { "param": "Mounting / base", "spec": "TBD (base plates with floor-mount holes visible in drawings)" },
+      { "param": "Structure", "spec": "Modular frame" }
+    ],
+    "compatibility": [
+      { "param": "Motor type", "spec": "BLDC (brushless DC)" },
+      { "param": "Battery / voltage", "spec": "2S–14S" },
+      { "param": "Current", "spec": "5–150 A" },
+      { "param": "ESC", "spec": "Per BLDC motor and ESC specifications; supported ESC protocols TBD" },
+      { "param": "Motor mount", "spec": "Max motor size, screw size and spacing TBD" },
+      { "param": "Propeller", "spec": "Max propeller size TBD" },
+      { "param": "Software", "spec": "ROTRIX (monitoring and test control), ROTRIDASH (analytics and reports). Operating systems TBD." }
+    ],
+    "electronics": [
+      { "param": "Controller", "spec": "STM32 (ARM Cortex-M) microcontroller" },
+      { "param": "DAQ", "spec": "Custom PCB with signal conditioning, filtering, isolation and protection" },
+      { "param": "Load cells", "spec": "Calibrated, for thrust and torque" },
+      { "param": "Temperature and vibration", "spec": "Up to 6 thermocouples plus vibration channels" },
+      { "param": "Derived metrics", "spec": "System, electrical and mechanical efficiency" },
+      { "param": "Interfaces", "spec": "UART / USB (standard); Ethernet / Wireless (optional)" },
+      { "param": "Software features", "spec": "Real-time monitoring, automated and manual tests, live logging, performance curves, data export, AI-assisted analysis, PDF reports" },
+      { "param": "Calibration standard", "spec": "TBD" }
+    ],
+    "included": [
+      { "param": "Included", "spec": "Thrust stand, DAQ PCB, sensors, ROTRIX software (confirm exact kit contents, TBD)" }
+    ],
+    "safety": [
+      { "param": "Safety", "spec": "Eye protection and a protective enclosure recommended during tests (confirm wording, TBD)" }
+    ]
+  }
+}
