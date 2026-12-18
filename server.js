@@ -57,15 +57,13 @@ app.all(/^\/api(\/.*)?$/, async (req, res) => {
 
 // Serve static assets with proper caching and streaming
 app.use(express.static(__dirname, {
-  maxAge: 0,
+  maxAge: '1h',
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.glb')) {
       res.setHeader('Content-Type', 'model/gltf-binary');
       res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
     } else if (filePath.includes(path.join('vendor', ''))) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    } else if (/\.(html|js|css|json)$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     }
   }
 }));

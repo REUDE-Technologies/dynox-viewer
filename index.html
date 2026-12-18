@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261212">
+<link rel="stylesheet" href="styles.css">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/build/three.module.js",
@@ -46,7 +46,7 @@
     <p id="plateSub"></p>
   </div>
 
-  <aside id="parts" class="panel parts-hidden" hidden aria-label="Components">
+  <aside id="parts" class="panel" aria-label="Components">
     <button class="panel-toggle" id="partsToggle" aria-expanded="true" aria-controls="partsBody" title="Hide the components list">
       <span>Components</span><span class="count" id="partCount"></span><span class="chev" aria-hidden="true"></span>
     </button>
@@ -249,16 +249,16 @@
       <div class="spec-drawer-head">
         <div>
           <div class="spec-head-row">
-            <h2 id="specModelTitle">Technical Specifications</h2>
-            <span id="specBadge" class="spec-badge"></span>
+            <h2 id="specModelTitle">RTS Compact 5</h2>
+            <span id="specBadge" class="spec-badge">Up to 5 kgf</span>
           </div>
+          <p class="spec-subtitle">DynoX propulsion testing platform specification</p>
         </div>
         <button class="icon" id="specClose" aria-label="Close specifications">✕</button>
       </div>
       <div id="specDrawerBody" class="spec-drawer-body">
         <!-- Rendered by specs.js -->
       </div>
-      <div id="specDrawerFooter" class="spec-drawer-footer"></div>
     </div>
   </aside>
 
@@ -268,7 +268,7 @@
       <div class="sheet-head">
         <div>
           <h2 id="authTitle">REUDE Account</h2>
-          <p id="authSubtitle">Sign in with Google to access technical specifications and request quotes.</p>
+          <p>Sign in to access technical specifications, export images and request quotes.</p>
         </div>
         <button class="icon" id="authClose" aria-label="Close">✕</button>
       </div>
@@ -357,6 +357,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="app.js?v=20261212"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

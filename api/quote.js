@@ -24,13 +24,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Use POST' });
   }
 
-  // 1. Enforce authentication (Google Sign-In required for quote requests)
+  // 1. Enforce authentication
   const auth = authenticateRequest(req);
   if (!auth) {
-    return res.status(401).json({ error: 'You must be signed in with Google to submit a quote request.' });
-  }
-  if (!auth.user.googleSub) {
-    return res.status(403).json({ error: 'Please sign in with Google to submit a quote request.' });
+    return res.status(401).json({ error: 'You must be signed in to submit a quote request.' });
   }
 
   // 2. Validate CSRF token
