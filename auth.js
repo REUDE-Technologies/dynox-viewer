@@ -1,10 +1,16 @@
 // Frontend authentication client & state management for DynoX.
 // Manages user session, top bar actions, and automatic "Specs" opening upon authentication.
-import { toCanonicalVariant, getCurrentVariant } from './specs.js';
+import { toCanonicalVariant, getCurrentVariant } from './specs.js?v=20261212';
 
 let currentUser = null;
 let csrfToken = '';
 const listeners = new Set();
+let authReadyResolve;
+const authReadyPromise = new Promise((res) => { authReadyResolve = res; });
+
+export function waitForAuth() {
+  return authReadyPromise;
+}
 
 export function onAuthStateChanged(cb) {
   listeners.add(cb);
@@ -39,6 +45,11 @@ export async function checkAuth() {
     }
   } catch (err) {
     currentUser = null;
+  } finally {
+    if (authReadyResolve) {
+      authReadyResolve(currentUser);
+      authReadyResolve = null;
+    }
   }
   notify();
   renderTopBarActions();
@@ -209,14 +220,16 @@ export function renderTopBarActions() {
     if (!currentUser) {
       e.stopImmediatePropagation();
       sessionStorage.setItem('dynox_returnTo', 'save');
-      openAuthModal('login');
+      openAuthModal('login', 'Sign in to save an image of the current view.');
+      return;
     }
+    if (window.__rts?.saveImage) window.__rts.saveImage();
   });
 
   container.appendChild(bSpec);
   container.appendChild(bSave);
 
-  if (currentUser) {
+  if (currentUser && currentUser.isGoogle) {
     const bQuote = document.createElement('button');
     bQuote.id = 'bQuote';
     bQuote.className = 'btn primary';
@@ -248,7 +261,7 @@ export function renderTopBarActions() {
         <p class="user-info-name">${escapeHtml(currentUser.name || '')}</p>
         <p class="user-info-email">${escapeHtml(currentUser.email)}</p>
       </div>
-      <a href="/admin/logs" class="btn admin-link" style="margin-bottom:8px;text-align:center;display:block;text-decoration:none;">Admin Logs</a>
+      ${currentUser.isAdmin ? '<a href="/admin/logs" class="btn admin-link" style="margin-bottom:8px;text-align:center;display:block;text-decoration:none;">Admin Logs</a>' : ''}
       <button id="bLogout" class="btn text-danger">Sign out</button>
     `;
 
@@ -326,27 +339,11 @@ export function initAuthModal() {
   // Google sign in button (preserves variant and returnTo intent)
   const bGoogle = document.getElementById('bGoogleSignIn');
   if (bGoogle) {
-    bGoogle.addEventListener('click', async () => {
+    bGoogle.addEventListener('click', () => {
       const variant = getCurrentVariant();
       const returnTo = sessionStorage.getItem('dynox_returnTo') || 'specs';
       const targetUrl = `/api/auth/google?returnTo=${encodeURIComponent(returnTo)}&variant=${encodeURIComponent(variant)}`;
-
-      try {
-        const res = await fetch(targetUrl);
-        if (res.status === 503) {
-          const data = await res.json().catch(() => ({}));
-          const statusEl = document.getElementById('loginStatus');
-          if (statusEl) {
-            statusEl.className = 'auth-status warn';
-            statusEl.textContent = data.error || 'Google Sign-In is not configured yet. Please sign in with email & password or set GOOGLE_CLIENT_ID.';
-            statusEl.hidden = false;
-          }
-          return;
-        }
-        window.location.href = targetUrl;
-      } catch {
-        window.location.href = targetUrl;
-      }
+      window.location.href = targetUrl;
     });
   }
 
@@ -442,9 +439,13 @@ export function initAuthModal() {
   checkUrlAuthParams();
 }
 
-export function openAuthModal(initialView = 'login') {
+export function openAuthModal(initialView = 'login', subtitle = '') {
   const modal = document.getElementById('authModal');
   if (!modal) return;
+  const subEl = document.getElementById('authSubtitle');
+  if (subEl) {
+    subEl.textContent = subtitle || 'Sign in with Google to access technical specifications and request quotes.';
+  }
   switchAuthView(initialView);
   modal.hidden = false;
   document.body.classList.add('modal-open');
@@ -528,24 +529,16 @@ async function checkUrlAuthParams() {
       };
     }
   } else if (loginSuccess === 'success') {
-    // Post-OAuth redirect handling
+    // Post-OAuth redirect handling: wait for session checkAuth() before fulfilling intent
     history.replaceState(null, '', window.location.pathname);
     closeAuthModal();
+    await waitForAuth();
     if (returnTo === 'specs' && window.__dynoxOpenSpecs) {
-      setTimeout(() => {
-        closeAuthModal();
-        window.__dynoxOpenSpecs(variant || getCurrentVariant());
-      }, 200);
+      window.__dynoxOpenSpecs(variant || getCurrentVariant());
     } else if (returnTo === 'save') {
-      setTimeout(() => {
-        closeAuthModal();
-        if (window.__rts?.saveImage) window.__rts.saveImage();
-      }, 200);
+      if (window.__rts?.saveImage) window.__rts.saveImage();
     } else if (returnTo === 'quote') {
-      setTimeout(() => {
-        closeAuthModal();
-        if (window.__dynoxOpenQuote) window.__dynoxOpenQuote();
-      }, 200);
+      if (window.__dynoxOpenQuote) window.__dynoxOpenQuote();
     }
   } else if (authError) {
     openAuthModal('login');

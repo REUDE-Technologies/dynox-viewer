@@ -133,13 +133,17 @@ export default async function handler(req, res) {
       userAgent: req.headers['user-agent'] || ''
     });
 
-    // Notify CMO on sign-in
-    notifyCmoOnSignIn({
-      user,
-      authMethod: 'google',
-      ip: getClientIp(req),
-      userAgent: req.headers['user-agent'] || ''
-    }).catch((e) => console.error('CMO notification error:', e));
+    // Notify CMO on sign-in (awaited so Vercel serverless does not terminate early)
+    try {
+      await notifyCmoOnSignIn({
+        user,
+        authMethod: 'google',
+        ip: getClientIp(req),
+        userAgent: req.headers['user-agent'] || ''
+      });
+    } catch (e) {
+      console.error('CMO notification error:', e);
+    }
 
     const isSecure = proto === 'https';
     const allCookies = [

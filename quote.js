@@ -1,7 +1,7 @@
 // Get a Quote: customer requirement (SRS) form.
 // Sends to /api/quote (emails the sales team).
 import qrcode from './vendor/qr/qrcode.mjs';
-import { getCurrentUser, getCsrfToken, openAuthModal } from './auth.js';
+import { getCurrentUser, getCsrfToken, openAuthModal, waitForAuth } from './auth.js?v=20261212';
 
 export const RECIPIENTS = ['cmo_ira@reude.tech', 'business@reude.tech'];
 
@@ -147,9 +147,10 @@ async function submit(ev) {
 }
 
 export function openQuote(modelId) {
-  if (!getCurrentUser()) {
+  const user = getCurrentUser();
+  if (!user || !user.isGoogle) {
     sessionStorage.setItem('dynox_returnTo', 'quote');
-    openAuthModal('login');
+    openAuthModal('login', 'Sign in with Google to access Get a quote.');
     return;
   }
   const dlg = $('quote');
@@ -159,14 +160,11 @@ export function openQuote(modelId) {
   if (modelId && map[modelId] && !sel.dataset.touched) sel.value = map[modelId];
 
   // Pre-fill user name, email and organisation if logged in
-  const user = getCurrentUser();
-  if (user) {
-    if (user.name && !$('qName').value) $('qName').value = user.name;
-    const emailInput = $('qForm').elements.email;
-    if (user.email && emailInput && !emailInput.value) emailInput.value = user.email;
-    const orgInput = $('qForm').elements.organisation;
-    if (user.organisation && orgInput && !orgInput.value) orgInput.value = user.organisation;
-  }
+  if (user.name && !$('qName').value) $('qName').value = user.name;
+  const emailInput = $('qForm').elements.email;
+  if (user.email && emailInput && !emailInput.value) emailInput.value = user.email;
+  const orgInput = $('qForm').elements.organisation;
+  if (user.organisation && orgInput && !orgInput.value) orgInput.value = user.organisation;
 
   drawQr($('qQr'), quoteUrl(), 5, 3);
   setStatus('', '');
@@ -200,19 +198,14 @@ export function initQuote(getModelId) {
   $('quote').addEventListener('click', (ev) => { if (ev.target.id === 'quote') closeQuote(); });
   window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('quote').hidden) { ev.stopPropagation(); closeQuote(); } }, true);
 
-  // Bind bQuote dynamically when rendered by auth.js
-  window.addEventListener('dynox:auth-buttons-rendered', () => {
-    const bQuote = $('bQuote');
-    if (bQuote) {
-      bQuote.addEventListener('click', () => openQuote(getModelId()));
-    }
-  });
-
   if (new URLSearchParams(location.search).get('quote') === '1') {
-    if (getCurrentUser()) {
-      openQuote(getModelId());
-    } else {
-      openAuthModal('login');
-    }
+    waitForAuth().then((user) => {
+      if (user && user.isGoogle) {
+        openQuote(getModelId());
+      } else {
+        sessionStorage.setItem('dynox_returnTo', 'quote');
+        openAuthModal('login', 'Sign in with Google to access Get a quote.');
+      }
+    });
   }
 }

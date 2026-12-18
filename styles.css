@@ -113,11 +113,7 @@ button[aria-pressed="true"] { background: var(--blue); color: #fff; }
 #parts.collapsed #partsBody { display: none; }
 #parts.collapsed { width: auto; }
 #parts.collapsed .panel-toggle { gap: 0; }
-#parts.parts-hidden { display: block; width: auto; }
-#parts.parts-hidden .panel-toggle { border-bottom: 0; border-radius: 8px; gap: 0; }
-#parts.parts-hidden .panel-toggle .count { display: none; }
-#parts.parts-hidden .panel-toggle .chev::before { transform: rotate(45deg); top: 6px; }
-#parts.parts-hidden #partsBody { display: none; }
+#parts.parts-hidden { display: none !important; }
 #partsBody { overflow-y: auto; padding: 2px 6px 10px; }
 #partsBody h3 {
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -193,13 +189,6 @@ button[aria-pressed="true"] { background: var(--blue); color: #fff; }
 .swatches [data-bg="white"] i { background: #fff; }
 .swatches button[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px var(--orange); }
 
-#hint {
-  position: absolute; z-index: 2; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 90%;
-  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  font-size: 13px; color: var(--hint); text-align: center; transition: opacity 0.6s;
-}
-#hint.gone { opacity: 0; }
-
 /* Callouts */
 .callout {
   position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px;
@@ -271,7 +260,6 @@ body.capture .callout.compact .nm { display: none; }
   #toolbar .spread input { width: 90px; }
   #toolbar button { padding: 8px 9px; }
   #toolbar .grp, #toolbar .seg, .spread { border-right: 0; }
-  #hint { display: none; }
 }
 @media (max-width: 420px) {
   .lockup { display: none; }
@@ -332,7 +320,7 @@ body.modal-open { overflow: hidden; }
   .qr canvas { width: 120px; height: 120px; }
 }
 
-body.capture .topbar, body.capture .plate, body.capture #parts, body.capture #toolbar, body.capture #hint, body.capture #detail, body.capture #toast { display: none !important; }
+body.capture .topbar, body.capture .plate, body.capture #parts, body.capture #toolbar, body.capture #detail, body.capture #toast { display: none !important; }
 
 /* Wiring legend */
 #wireLegend { position: absolute; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: 220px; padding: 12px 14px; z-index: 6; }
@@ -355,8 +343,7 @@ body.capture #wireLegend { display: none !important; }
 .spec-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(10, 16, 22, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 32, 0.28);
   z-index: 100;
   display: flex;
   justify-content: flex-end;
@@ -961,7 +948,12 @@ body.capture #wireLegend { display: none !important; }
 }
 
 .spec-drawer-footer {
-  display: none !important;
+  padding: 14px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 /* Skeleton Loading to eliminate flicker */

@@ -1,7 +1,7 @@
 // POST /api/auth/verify-email
 // Consumes single-use token and marks account as verified.
 import { db } from '../../lib/db.js';
-import { createSessionCookie, sanitizeUser } from '../../lib/auth.js';
+import { createSessionCookie, sanitizeUser, getClientIp, notifyCmoOnSignIn } from '../../lib/auth.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -27,11 +27,29 @@ export default async function handler(req, res) {
   }
 
   // Auto-login upon successful email verification
+  const ip = getClientIp(req);
+  const userAgent = req.headers['user-agent'] || 'unknown';
   const session = db.createSession({
     userId: user.id,
-    ip: req.socket?.remoteAddress || '127.0.0.1',
-    userAgent: req.headers['user-agent'] || 'unknown'
+    ip,
+    userAgent
   });
+
+  db.logActivity({
+    userId: user.id,
+    name: user.name,
+    email: user.email,
+    authMethod: 'email',
+    event: 'login',
+    ip,
+    userAgent
+  });
+
+  try {
+    await notifyCmoOnSignIn({ user, authMethod: 'email', ip, userAgent });
+  } catch (e) {
+    console.error('CMO notification error:', e);
+  }
 
   const isSecure = req.headers['x-forwarded-proto'] === 'https';
   res.setHeader('Set-Cookie', createSessionCookie(session.token, isSecure));

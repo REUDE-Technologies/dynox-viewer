@@ -3,10 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { initQuote, saveBlob } from './quote.js';
+import { initQuote, saveBlob } from './quote.js?v=20261212';
 import { ASSET_BASE } from './site.config.js';
-import { checkAuth, initAuthModal, getCurrentUser, openAuthModal } from './auth.js';
-import { initSpecs, updateSpecVariant, setCurrentVariant, getCurrentVariant } from './specs.js';
+import { checkAuth, initAuthModal, getCurrentUser, openAuthModal } from './auth.js?v=20261212';
+import { initSpecs, updateSpecVariant, setCurrentVariant, getCurrentVariant } from './specs.js?v=20261212';
 
 const MODELS = {
   'compact-5': { label: 'RTS Compact 5', rating: '5 kgf', load: () => import('./models/compact-5.js') },
@@ -130,12 +130,19 @@ function updateViewState(state) {
   const isExploded = state === 'exploded';
   const partsEl = $('parts');
   if (partsEl) {
+    partsEl.hidden = !isExploded;
     partsEl.classList.toggle('parts-hidden', !isExploded);
+    if (isExploded) {
+      partsEl.classList.remove('collapsed');
+      $('partsToggle')?.setAttribute('aria-expanded', 'true');
+      if ($('partsToggle')) $('partsToggle').title = 'Hide the components list';
+    }
   }
   if (!isExploded) {
     select(null);
     if (showLabels) toggleLabels(false);
   }
+  resize();
 }
 const insets = { left: 0, right: 0, top: 0, bottom: 0, w: 1, h: 1 };
 let viewName = 'front';
@@ -219,7 +226,6 @@ async function loadModel(id) {
   setCurrentVariant(cfg.id);
   resize();
   setView('front', false);
-  fitTo(targetBox(), null, false, 0.95);
   setAutoRotate(true);
   $('loading').classList.add('done');
 }
@@ -509,7 +515,7 @@ function boxAt(ev, sv, onlyVisible = true) {
 function fitTo(box, dir, animate = true, pad = null) {
   if (box.isEmpty()) return;
   if (pad === null) {
-    pad = viewState === 'exploded' ? 1.05 : 0.95;
+    pad = viewState === 'exploded' ? 1.12 : 1.08;
   }
   const d = (dir ? new THREE.Vector3(...dir) : camera.position.clone().sub(controls.target)).normalize();
   const f = d.clone().negate();
@@ -518,22 +524,39 @@ function fitTo(box, dir, animate = true, pad = null) {
   r.normalize();
   const u = new THREE.Vector3().crossVectors(r, f).normalize();
   const bc = box.getCenter(new THREE.Vector3());
-  let minR = Infinity, maxR = -Infinity, minU = Infinity, maxU = -Infinity;
   const corners = [];
   for (let i = 0; i < 8; i++) {
-    const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
-    corners.push(p);
-    const q = p.clone().sub(bc);
-    const pr = q.dot(r), pu = q.dot(u);
-    minR = Math.min(minR, pr); maxR = Math.max(maxR, pr); minU = Math.min(minU, pu); maxU = Math.max(maxU, pu);
+    corners.push(new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
   }
-  const target = bc.clone().addScaledVector(r, (minR + maxR) / 2).addScaledVector(u, (minU + maxU) / 2);
-  let depth = 0;
-  for (const p of corners) depth = Math.max(depth, p.clone().sub(target).dot(d));
   const effW = Math.max(200, insets.w - insets.left - insets.right - 40), effH = Math.max(200, insets.h - insets.bottom - insets.top - 40);
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanH = tanV * camera.aspect;
-  const hw = ((maxR - minR) / 2) * pad, hh = ((maxU - minU) / 2) * pad;
-  const dist = Math.max(hh / (tanV * effH / insets.h), hw / (tanH * effW / insets.w)) + depth;
+  const limH = tanH * (effW / insets.w), limV = tanV * (effH / insets.h);
+
+  const computeDist = (tgt) => {
+    let md = 0;
+    for (const p of corners) {
+      const rel = p.clone().sub(tgt);
+      md = Math.max(md, rel.dot(d) + Math.max((Math.abs(rel.dot(r)) * pad) / limH, (Math.abs(rel.dot(u)) * pad) / limV));
+    }
+    return md;
+  };
+
+  // Refine target in 2D perspective space so top/bottom and left/right screen margins match
+  const target = bc.clone();
+  let dist = computeDist(target);
+  for (let iter = 0; iter < 3; iter++) {
+    dist = computeDist(target);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of corners) {
+      const rel = p.clone().sub(target);
+      const z = Math.max(1, dist - rel.dot(d));
+      const xs = rel.dot(r) / z, ys = rel.dot(u) / z;
+      minX = Math.min(minX, xs); maxX = Math.max(maxX, xs);
+      minY = Math.min(minY, ys); maxY = Math.max(maxY, ys);
+    }
+    target.addScaledVector(r, ((minX + maxX) / 2) * dist).addScaledVector(u, ((minY + maxY) / 2) * dist);
+  }
+  dist = computeDist(target);
   const newPos = target.clone().addScaledVector(d, dist);
   moveCamera(newPos, target, animate);
 }
@@ -830,16 +853,16 @@ function syncButtons() {
 function goAssembled() {
   updateViewState('assembled');
   eT = 0; sT = 0; syncButtons();
-  pendingFit = { view: null, pad: 0.95 };
-  fitTo(targetBox(), null, true, 0.95);
+  pendingFit = { view: null };
+  fitTo(targetBox(), null, true);
 }
 function goExploded() {
   updateViewState('exploded');
   if (showWires) setWires(false);
   eT = 1; sT = 0; syncButtons();
   if (!showLabels) toggleLabels(true);
-  pendingFit = { view: cfg.explodeView, pad: 1.05 };
-  fitTo(targetBox(), cfg.views[cfg.explodeView || 'iso'], true, 1.05);
+  pendingFit = { view: cfg.explodeView, pad: 1.12 };
+  fitTo(targetBox(), cfg.views[cfg.explodeView || 'iso'], true, 1.12);
 }
 $('bAssembled').addEventListener('click', goAssembled);
 $('bExploded').addEventListener('click', goExploded);
@@ -1082,14 +1105,6 @@ initQuote(() => cfg?.id);
 initSpecs(() => cfg?.id);
 initAuthModal();
 checkAuth();
-
-// Bind bSave dynamically when rendered by auth.js
-window.addEventListener('dynox:auth-buttons-rendered', () => {
-  const bSave = $('bSave');
-  if (bSave) {
-    bSave.addEventListener('click', saveImage);
-  }
-});
 
 // ---------- capture helpers (used to render manual figures) ----------
 function capture(opts = {}) {

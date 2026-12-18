@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/datasheet/:variant", "destination": "/api/datasheet?variant=:variant" }
+  ],
   "headers": [
     {
       "source": "/model/(.*)\\.glb",

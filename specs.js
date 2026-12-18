@@ -1,12 +1,14 @@
 // Frontend module for Technical Specification drawer & pop-up
 // Displays clean, solid-surface technical specs without logos or background images.
-// Guarantees zero variant flicker using AbortController, skeleton loading, and single-source-of-truth currentVariant.
-import { getCurrentUser, openAuthModal } from './auth.js';
+// Guarantees zero variant flicker using active-model resolution, AbortController, cache, and skeleton loading.
+import { getCurrentUser, openAuthModal } from './auth.js?v=20261212';
 
 let drawerEl = null;
+let getModelIdFn = null;
 let currentVariant = '5kgf'; // Single source of truth: '5kgf' | '20kgf' | '50kgf'
 let activeAbortController = null;
 let lastFocus = null;
+const specsCache = new Map();
 
 // Map internal model IDs to canonical variants
 export function toCanonicalVariant(id) {
@@ -17,8 +19,19 @@ export function toCanonicalVariant(id) {
   return '5kgf';
 }
 
-export function getCurrentVariant() {
+function resolveActiveVariant(explicitVariant) {
+  if (explicitVariant) return toCanonicalVariant(explicitVariant);
+  const fromCallback = getModelIdFn ? getModelIdFn() : null;
+  if (fromCallback) return toCanonicalVariant(fromCallback);
+  const activeBtn = document.querySelector('.models [data-model][aria-pressed="true"]');
+  if (activeBtn?.dataset?.model) return toCanonicalVariant(activeBtn.dataset.model);
+  const fromUrl = new URLSearchParams(window.location.search).get('model');
+  if (fromUrl) return toCanonicalVariant(fromUrl);
   return currentVariant;
+}
+
+export function getCurrentVariant() {
+  return resolveActiveVariant();
 }
 
 export function setCurrentVariant(variant) {
@@ -26,6 +39,9 @@ export function setCurrentVariant(variant) {
 }
 
 export function initSpecs(getModelId) {
+  getModelIdFn = getModelId;
+  currentVariant = resolveActiveVariant(new URLSearchParams(window.location.search).get('model'));
+
   drawerEl = document.getElementById('specDrawer');
   if (!drawerEl) return;
 
@@ -43,39 +59,30 @@ export function initSpecs(getModelId) {
     }
   });
 
-  // Dynamic button render listener
-  window.addEventListener('dynox:auth-buttons-rendered', () => {
-    const bSpec = document.getElementById('bSpec');
-    if (bSpec) {
-      bSpec.addEventListener('click', () => {
-        openSpecDrawer(toCanonicalVariant(getModelId ? getModelId() : currentVariant));
-      });
-    }
-  });
-
   // Track model switches while modal is open
   window.addEventListener('dynox:model-changed', (e) => {
     const newVariant = toCanonicalVariant(e.detail?.modelId);
     currentVariant = newVariant;
-    if (!drawerEl.hidden) {
+    if (drawerEl && !drawerEl.hidden) {
       updateSpecVariant(newVariant);
     }
   });
 
-  // Expose global handler for OAuth return or deep link
+  // Expose global handler for auth button and OAuth return
   window.__dynoxOpenSpecs = (variant) => {
-    openSpecDrawer(toCanonicalVariant(variant || currentVariant));
+    openSpecDrawer(variant);
   };
 }
 
 export async function openSpecDrawer(variant) {
-  currentVariant = toCanonicalVariant(variant || currentVariant);
+  const targetVariant = resolveActiveVariant(variant);
+  currentVariant = targetVariant;
 
   if (!getCurrentUser()) {
     // Preserve intent: store returnTo=specs and variant for post-login
     sessionStorage.setItem('dynox_returnTo', 'specs');
-    sessionStorage.setItem('dynox_returnVariant', currentVariant);
-    openAuthModal('login');
+    sessionStorage.setItem('dynox_returnVariant', targetVariant);
+    openAuthModal('login', 'Sign in to view and download technical specifications.');
     return;
   }
 
@@ -87,11 +94,18 @@ export async function openSpecDrawer(variant) {
   drawerEl = document.getElementById('specDrawer');
   if (!drawerEl) return;
 
+  // Render target variant skeleton or cached data BEFORE showing drawer to prevent stale 5kg flash
+  if (specsCache.has(targetVariant)) {
+    renderSpecData(targetVariant, specsCache.get(targetVariant));
+  } else {
+    renderSkeleton(targetVariant);
+  }
+
   lastFocus = document.activeElement;
   drawerEl.hidden = false;
   document.body.classList.add('spec-drawer-open');
 
-  await loadAndRenderSpecs(currentVariant);
+  await loadAndRenderSpecs(targetVariant);
 
   const closeBtn = document.getElementById('specClose');
   if (closeBtn) closeBtn.focus();
@@ -109,8 +123,9 @@ export function closeSpecDrawer() {
 }
 
 export async function updateSpecVariant(variant) {
-  currentVariant = toCanonicalVariant(variant);
-  await loadAndRenderSpecs(currentVariant);
+  const targetVariant = resolveActiveVariant(variant);
+  currentVariant = targetVariant;
+  await loadAndRenderSpecs(targetVariant);
 }
 
 // Skeleton renderer to eliminate any flicker
@@ -144,52 +159,25 @@ function renderSkeleton(variant) {
   }
 }
 
-async function loadAndRenderSpecs(variant) {
+function renderSpecData(variant, data) {
   const bodyEl = document.getElementById('specDrawerBody');
   const titleEl = document.getElementById('specModelTitle');
   const badgeEl = document.getElementById('specBadge');
   const footerEl = document.getElementById('specDrawerFooter');
 
-  if (!bodyEl) return;
+  if (titleEl) titleEl.textContent = data.title;
+  if (badgeEl) badgeEl.textContent = data.badge;
 
-  // Abort any in-flight requests to prevent out-of-order responses
-  if (activeAbortController) {
-    activeAbortController.abort();
-  }
-  activeAbortController = new AbortController();
-  const signal = activeAbortController.signal;
-
-  // Immediate skeleton matching requested variant
-  renderSkeleton(variant);
-
-  try {
-    const res = await fetch(`/api/specs?variant=${encodeURIComponent(variant)}`, { signal });
-    if (res.status === 401) {
-      closeSpecDrawer();
-      openAuthModal('login');
-      return;
-    }
-    if (!res.ok) {
-      throw new Error(`Failed to load specs: ${res.statusText}`);
-    }
-
-    const data = await res.json();
-    if (signal.aborted) return;
-
-    if (titleEl) titleEl.textContent = data.title;
-    if (badgeEl) badgeEl.textContent = data.badge;
-
-    // Render cleanly formatted sections in the required order:
-    // Key parameters, Measurement ranges, Mechanical and structural, Compatibility, Electronics and software, Included, Safety
+  if (bodyEl) {
     bodyEl.innerHTML = `
       <div class="specs-modal-inner">
-        <!-- Section 1: Key parameters -->
+        <!-- Section 1: Key Parameters -->
         <div class="spec-section">
           <h3 class="spec-section-title">Key Parameters</h3>
           <div class="spec-table-box">
             <table class="specs-data-table">
               <thead>
-                <tr><th style="width:32%;">Parameter</th><th style="width:68%;">Specification / Description</th></tr>
+                <tr><th style="width:34%;">Parameter</th><th style="width:66%;">Specification</th></tr>
               </thead>
               <tbody>
                 ${(data.keyParameters || []).map((r) => `
@@ -203,7 +191,7 @@ async function loadAndRenderSpecs(variant) {
           </div>
         </div>
 
-        <!-- Section 2: Measurement ranges (Parameter / Min / Max / Tolerance / Unit) -->
+        <!-- Section 2: Measurement Ranges -->
         <div class="spec-section">
           <h3 class="spec-section-title">Measurement Ranges</h3>
           <div class="spec-table-box">
@@ -232,13 +220,13 @@ async function loadAndRenderSpecs(variant) {
           </div>
         </div>
 
-        <!-- Section 3: Mechanical and structural -->
+        <!-- Section 3: Mechanical & Structural -->
         <div class="spec-section">
-          <h3 class="spec-section-title">Mechanical and Structural</h3>
+          <h3 class="spec-section-title">Mechanical &amp; Structural</h3>
           <div class="spec-table-box">
             <table class="specs-data-table">
               <thead>
-                <tr><th style="width:32%;">Parameter</th><th style="width:68%;">Specification</th></tr>
+                <tr><th style="width:34%;">Parameter</th><th style="width:66%;">Specification</th></tr>
               </thead>
               <tbody>
                 ${(data.mechanical || []).map((r) => `
@@ -258,7 +246,7 @@ async function loadAndRenderSpecs(variant) {
           <div class="spec-table-box">
             <table class="specs-data-table">
               <thead>
-                <tr><th style="width:32%;">Parameter</th><th style="width:68%;">Specification</th></tr>
+                <tr><th style="width:34%;">Parameter</th><th style="width:66%;">Specification</th></tr>
               </thead>
               <tbody>
                 ${(data.compatibility || []).map((r) => `
@@ -272,13 +260,13 @@ async function loadAndRenderSpecs(variant) {
           </div>
         </div>
 
-        <!-- Section 5: Electronics and software -->
+        <!-- Section 5: Electronics & DAQ -->
         <div class="spec-section">
-          <h3 class="spec-section-title">Electronics and Software</h3>
+          <h3 class="spec-section-title">Electronics &amp; DAQ</h3>
           <div class="spec-table-box">
             <table class="specs-data-table">
               <thead>
-                <tr><th style="width:32%;">Parameter</th><th style="width:68%;">Specification</th></tr>
+                <tr><th style="width:34%;">Parameter</th><th style="width:66%;">Specification</th></tr>
               </thead>
               <tbody>
                 ${(data.electronics || []).map((r) => `
@@ -291,36 +279,47 @@ async function loadAndRenderSpecs(variant) {
             </table>
           </div>
         </div>
-
-        <!-- Section 6: Included & Safety -->
-        <div class="spec-section">
-          <h3 class="spec-section-title">Included and Safety</h3>
-          <div class="spec-table-box">
-            <table class="specs-data-table">
-              <thead>
-                <tr><th style="width:32%;">Parameter</th><th style="width:68%;">Details</th></tr>
-              </thead>
-              <tbody>
-                ${(data.included || []).map((r) => `
-                  <tr>
-                    <td class="cell-param">${escapeHtml(r.param)}</td>
-                    <td class="cell-val">${escapeHtml(r.spec)}</td>
-                  </tr>
-                `).join('')}
-                ${(data.safety || []).map((r) => `
-                  <tr>
-                    <td class="cell-param">${escapeHtml(r.param)}</td>
-                    <td class="cell-val">${escapeHtml(r.spec)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     `;
+  }
 
-    // Download button removed per UI cleanup requirements.
+  if (footerEl) {
+    const pdfHref = data.pdf || `/api/datasheet?variant=${encodeURIComponent(variant)}`;
+    footerEl.innerHTML = `<a class="btn primary btn-download-spec" href="${escapeHtml(pdfHref)}" download>Download Technical Datasheet (PDF)</a>`;
+  }
+}
+
+async function loadAndRenderSpecs(variant) {
+  const bodyEl = document.getElementById('specDrawerBody');
+  if (!bodyEl) return;
+
+  // Abort any in-flight requests to prevent out-of-order responses
+  if (activeAbortController) {
+    activeAbortController.abort();
+  }
+  activeAbortController = new AbortController();
+  const signal = activeAbortController.signal;
+
+  if (!specsCache.has(variant)) {
+    renderSkeleton(variant);
+  }
+
+  try {
+    const res = await fetch(`/api/specs?variant=${encodeURIComponent(variant)}`, { signal });
+    if (res.status === 401) {
+      closeSpecDrawer();
+      openAuthModal('login', 'Sign in to view and download technical specifications.');
+      return;
+    }
+    if (!res.ok) {
+      throw new Error(`Failed to load specs: ${res.statusText}`);
+    }
+
+    const data = await res.json();
+    if (signal.aborted) return;
+
+    specsCache.set(variant, data);
+    renderSpecData(variant, data);
   } catch (err) {
     if (err.name === 'AbortError') return;
     bodyEl.innerHTML = `<div class="spec-error"><p>Could not load specifications: ${escapeHtml(err.message)}</p></div>`;

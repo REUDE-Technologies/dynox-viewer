@@ -70,13 +70,17 @@ export default async function handler(req, res) {
     userAgent: req.headers['user-agent'] || ''
   });
 
-  // Notify CMO on sign-in
-  notifyCmoOnSignIn({
-    user,
-    authMethod: 'email',
-    ip,
-    userAgent: req.headers['user-agent'] || ''
-  }).catch((e) => console.error('CMO notification error:', e));
+  // Notify CMO on sign-in (awaited so Vercel serverless does not terminate early)
+  try {
+    await notifyCmoOnSignIn({
+      user,
+      authMethod: 'email',
+      ip,
+      userAgent: req.headers['user-agent'] || ''
+    });
+  } catch (e) {
+    console.error('CMO notification error:', e);
+  }
 
   const isSecure = req.headers['x-forwarded-proto'] === 'https';
   res.setHeader('Set-Cookie', createSessionCookie(session.token, isSecure));
