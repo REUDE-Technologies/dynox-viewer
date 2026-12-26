@@ -5,11 +5,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { initQuote, saveBlob } from './quote.js';
 import { ASSET_BASE } from './site.config.js';
-import { checkAuth, initAuthModal, getCurrentUser, openAuthModal } from './auth.js';
-import { initSpecs, updateSpecVariant, setCurrentVariant, getCurrentVariant } from './specs.js';
 
 const MODELS = {
   'compact-5': { label: 'RTS Compact 5', rating: '5 kgf', load: () => import('./models/compact-5.js') },
+  'standard-10': { label: 'RTS Standard 10', rating: '10 kgf', load: () => import('./models/standard-10.js') },
   'pro-20': { label: 'RTS Pro 20', rating: '20 kgf', load: () => import('./models/pro-20.js') },
   'ultra-50': { label: 'RTS Ultra 50', rating: '50 kgf', load: () => import('./models/ultra-50.js') },
 };
@@ -52,8 +51,8 @@ const store = {
 };
 
 // ---------- renderer / scene ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -123,22 +122,8 @@ let selected = null, hovered = null, isolate = false;
 let showLabels = false, showEdges = true;
 let camTween = null, pendingFit = null;
 let loadToken = 0;
-let viewState = 'assembled'; // 'assembled' | 'exploded'
-
-function updateViewState(state) {
-  viewState = state;
-  const isExploded = state === 'exploded';
-  const partsEl = $('parts');
-  if (partsEl) {
-    partsEl.classList.toggle('parts-hidden', !isExploded);
-  }
-  if (!isExploded) {
-    select(null);
-    if (showLabels) toggleLabels(false);
-  }
-}
 const insets = { left: 0, right: 0, top: 0, bottom: 0, w: 1, h: 1 };
-let viewName = 'front';
+let viewName = 'iso';
 let captureMode = false;
 let labelFilter = null;
 
@@ -148,12 +133,17 @@ async function fetchWithProgress(url) {
   if (!res.ok) throw new Error(`the model file returned ${res.status}`);
   const total = +res.headers.get('content-length') || 0;
   if (!res.body || !total) return res.arrayBuffer();
-  
-  // Fast direct arrayBuffer load with progress indicator
-  $('loadBar').style.width = '70%';
-  const buf = await res.arrayBuffer();
-  $('loadBar').style.width = '100%';
-  return buf;
+  const reader = res.body.getReader();
+  const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    $('loadBar').style.width = `${Math.min(100, (got / total) * 100)}%`;
+  }
+  const buf = new Uint8Array(got); let o = 0;
+  for (const c of chunks) { buf.set(c, o); o += c.length; }
+  return buf.buffer;
 }
 
 function disposeModel() {
@@ -177,7 +167,6 @@ async function loadModel(id) {
   $('loadBar').style.width = '0%';
   $('loadText').textContent = `Loading ${entry.label}`;
   document.querySelectorAll('[data-model]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.model === id)));
-  setCurrentVariant(id);
 
   let config, gltf;
   try {
@@ -209,17 +198,13 @@ async function loadModel(id) {
   select(null);
   cfg = config;
   e = eT = s = sT = 0;
-  updateViewState('assembled');
   build(gltf);
   $('plateTitle').textContent = cfg.title;
   $('plateSub').textContent = cfg.subtitle;
   document.title = `${cfg.title} | 3D viewer`;
   syncButtons();
-  window.dispatchEvent(new CustomEvent('dynox:model-changed', { detail: { modelId: cfg.id } }));
-  setCurrentVariant(cfg.id);
   resize();
-  setView('front', false);
-  fitTo(targetBox(), null, false, 0.95);
+  setView('iso', false);
   setAutoRotate(true);
   $('loading').classList.add('done');
 }
@@ -293,8 +278,10 @@ function build(gltf) {
   }
 
   // Materials, edges and picking data, per mesh.
+  const offWhenExploded = new Set(pieces.filter((p) => cfg.hideExploded?.includes(p.id)).flatMap((p) => p.meshes));
   for (const [i, m] of byIdx) {
     const key = matKeyFor(i);
+    m.userData.hideExploded = offWhenExploded.has(m);
     const spec = MATERIALS[key] || MATERIALS.alu;
     m.material = new THREE.MeshStandardMaterial({ color: spec.color, metalness: spec.metalness, roughness: spec.roughness, envMapIntensity: 0.9, side: THREE.DoubleSide });
     m.castShadow = true; m.receiveShadow = true;
@@ -473,6 +460,16 @@ function computeTableLayout(modelBox) {
 }
 
 // ---------- state ----------
+// Models can list enclosure pieces in `hideExploded`: they are taken off in the exploded view, come
+// back for the assembled and table views, and show again while they are the selected component.
+let enclosuresOff = false;
+function syncEnclosures() {
+  const off = !!cfg?.hideExploded && (eT > 0 || e > 0.02) && sT < 0.5 && s < 0.5;
+  if (off === enclosuresOff) return;
+  enclosuresOff = off;
+  refreshLook();
+}
+
 const _I = new THREE.Quaternion();
 function poseOf(p, ev, sv, pos, quat) {
   pos.copy(p.c0).addScaledVector(p.ex, ev);
@@ -491,6 +488,7 @@ function applyState() {
   ground.position.y = Math.min(0, boxAt(e, s, false).min.y - 0.5);
   $('spreadVal').textContent = `${Math.round(s * 100)}%`;
   updateWireVisibility();
+  syncEnclosures();
 }
 
 const _p = new THREE.Vector3(), _qq = new THREE.Quaternion(), _m = new THREE.Matrix4(), _one = new THREE.Vector3(1, 1, 1);
@@ -506,11 +504,8 @@ function boxAt(ev, sv, onlyVisible = true) {
 }
 
 // ---------- camera ----------
-function fitTo(box, dir, animate = true, pad = null) {
+function fitTo(box, dir, animate = true, pad = 1.08) {
   if (box.isEmpty()) return;
-  if (pad === null) {
-    pad = viewState === 'exploded' ? 1.05 : 0.95;
-  }
   const d = (dir ? new THREE.Vector3(...dir) : camera.position.clone().sub(controls.target)).normalize();
   const f = d.clone().negate();
   let r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0));
@@ -534,28 +529,18 @@ function fitTo(box, dir, animate = true, pad = null) {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanH = tanV * camera.aspect;
   const hw = ((maxR - minR) / 2) * pad, hh = ((maxU - minU) / 2) * pad;
   const dist = Math.max(hh / (tanV * effH / insets.h), hw / (tanH * effW / insets.w)) + depth;
-  const newPos = target.clone().addScaledVector(d, dist);
-  moveCamera(newPos, target, animate);
+  moveCamera(target.clone().addScaledVector(d, dist), target, animate);
 }
 
 function moveCamera(pos, target, animate = true) {
   if (!animate || reduceMotion) {
     camera.position.copy(pos); controls.target.copy(target); controls.update(); camTween = null; return;
   }
-  // Smooth 500ms ease transition
   camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), k: 0 };
 }
 
 function targetBox() { return boxAt(eT, sT); }
-function setView(name, animate = true) {
-  if (cfg) {
-    viewName = name;
-    document.querySelectorAll('[data-view]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.view === name));
-    });
-    fitTo(targetBox(), cfg.views[name], animate);
-  }
-}
+function setView(name, animate = true) { if (cfg) { viewName = name; fitTo(targetBox(), cfg.views[name], animate); } }
 
 function zoomBy(f) {
   const off = camera.position.clone().sub(controls.target).multiplyScalar(f);
@@ -611,7 +596,7 @@ function buildCallouts() {
 function updateCalloutVisibility() {
   const compact = window.innerWidth < 700 || compactLabels;
   for (const c of callouts) {
-    const vis = viewState === 'exploded' && showLabels && c.it.anchor?.visible && (!labelFilter || labelFilter.has(c.it));
+    const vis = showLabels && c.it.anchor?.visible && (!labelFilter || labelFilter.has(c.it));
     c.visible = vis;
     c.el.style.display = vis ? '' : 'none';
     c.line.style.display = c.dot.style.display = vis ? '' : 'none';
@@ -706,7 +691,7 @@ function refreshLook() {
     mat.opacity = ghost ? 0.18 : 1;
     mat.depthWrite = !ghost;
     m.castShadow = !ghost;
-    m.visible = !(isolate && selSet && !isSel);
+    m.visible = !(isolate && selSet && !isSel) && !(enclosuresOff && m.userData.hideExploded && !isSel);
     if (m.userData.edges) m.userData.edges.visible = showEdges && !ghost;
   }
   document.body.classList.toggle('has-sel', !!selected);
@@ -722,14 +707,6 @@ function refreshLook() {
 function esc(t) { return String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
 
 function select(it, fromList = false) {
-  if (viewState === 'assembled') {
-    selected = null;
-    isolate = false;
-    $('dIsolate').setAttribute('aria-pressed', 'false');
-    $('detail').hidden = true;
-    refreshLook();
-    return;
-  }
   selected = it;
   if (!it) { isolate = false; $('dIsolate').setAttribute('aria-pressed', 'false'); }
   const d = $('detail');
@@ -780,15 +757,12 @@ function pick(ev) {
 }
 
 let down = null;
-canvas.addEventListener('pointerdown', (ev) => { down = { x: ev.clientX, y: ev.clientY }; stopAutoRotate(); });
+canvas.addEventListener('pointerdown', (ev) => { down = { x: ev.clientX, y: ev.clientY }; $('hint').classList.add('gone'); stopAutoRotate(); });
 canvas.addEventListener('wheel', stopAutoRotate, { passive: true });
-controls.addEventListener('start', () => {
-  viewName = 'custom';
-  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-});
+controls.addEventListener('start', () => { viewName = 'custom'; });
 $('toolbar').addEventListener('click', (ev) => { if (ev.target.closest('button') && ev.target.closest('button').id !== 'bRotate') stopAutoRotate(); });
 $('bRotate').addEventListener('click', () => setAutoRotate(!controls.autoRotate));
-// bSave is gated and injected dynamically when authenticated
+$('bSave').addEventListener('click', () => saveImage());
 canvas.addEventListener('pointerup', (ev) => {
   if (!down) return;
   const moved = Math.hypot(ev.clientX - down.x, ev.clientY - down.y);
@@ -828,18 +802,14 @@ function syncButtons() {
 }
 
 function goAssembled() {
-  updateViewState('assembled');
   eT = 0; sT = 0; syncButtons();
-  pendingFit = { view: null, pad: 0.95 };
-  fitTo(targetBox(), null, true, 0.95);
+  pendingFit = { view: null, at: 0.4 };
 }
 function goExploded() {
-  updateViewState('exploded');
   if (showWires) setWires(false);
   eT = 1; sT = 0; syncButtons();
   if (!showLabels) toggleLabels(true);
-  pendingFit = { view: cfg.explodeView, pad: 1.05 };
-  fitTo(targetBox(), cfg.views[cfg.explodeView || 'iso'], true, 1.05);
+  pendingFit = { view: cfg.explodeView, at: 0 };
 }
 $('bAssembled').addEventListener('click', goAssembled);
 $('bExploded').addEventListener('click', goExploded);
@@ -884,11 +854,6 @@ $('dIsolate').addEventListener('click', () => {
 });
 
 function collapseParts(on) {
-  if (viewState === 'assembled' && !on) {
-    // Clicking the collapsed Components button in assembled view enters exploded view
-    goExploded();
-    return;
-  }
   $('parts').classList.toggle('collapsed', on);
   $('partsToggle').setAttribute('aria-expanded', String(!on));
   $('partsToggle').title = on ? 'Show the components list' : 'Hide the components list';
@@ -939,14 +904,13 @@ function resize() {
   const tb = $('toolbar').offsetHeight || 60;
   document.documentElement.style.setProperty('--tb', `${tb}px`);
   const top = captureMode ? 0 : (document.querySelector('.topbar')?.offsetHeight || 60) + 8;
-  const listOpen = !$('parts').classList.contains('collapsed') && viewState === 'exploded';
+  const listOpen = !$('parts').classList.contains('collapsed');
   const left = captureMode ? 0 : (wide && listOpen) ? 330 : 0, bottom = captureMode ? 0 : tb + (wide ? 24 : 16);
   Object.assign(insets, { left, right: 0, top, bottom, w, h });
   camera.setViewOffset(w, h, -left / 2, (bottom - top) / 2, w, h);
   camera.updateProjectionMatrix();
   $('leaders').setAttribute('viewBox', `0 0 ${w} ${h}`);
   updateCalloutVisibility();
-  if (cfg) fitTo(targetBox(), null, false);
 }
 window.addEventListener('resize', resize);
 
@@ -966,7 +930,7 @@ function tick() {
     pendingFit = null;
   }
   if (camTween) {
-    camTween.k = Math.min(1, camTween.k + dt / 0.5); // ~500ms smooth ease
+    camTween.k = Math.min(1, camTween.k + dt / 0.8);
     const t = 1 - Math.pow(1 - camTween.k, 3);
     camera.position.lerpVectors(camTween.p0, camTween.p1, t);
     controls.target.lerpVectors(camTween.t0, camTween.t1, t);
@@ -996,12 +960,6 @@ function roundRect(c, x, y, w, h, r) {
 }
 
 async function saveImage() {
-  // Client-side canvas export limitation: client-side render, but gated to authenticated users only
-  if (!getCurrentUser()) {
-    sessionStorage.setItem('dynox_returnTo', 'save');
-    openAuthModal('login');
-    return;
-  }
   if (!cfg) return;
   const W = canvas.clientWidth, H = canvas.clientHeight, k = 2;
   const prev = renderer.getPixelRatio();
@@ -1079,17 +1037,6 @@ function toast(text) {
 }
 
 initQuote(() => cfg?.id);
-initSpecs(() => cfg?.id);
-initAuthModal();
-checkAuth();
-
-// Bind bSave dynamically when rendered by auth.js
-window.addEventListener('dynox:auth-buttons-rendered', () => {
-  const bSave = $('bSave');
-  if (bSave) {
-    bSave.addEventListener('click', saveImage);
-  }
-});
 
 // ---------- capture helpers (used to render manual figures) ----------
 function capture(opts = {}) {
@@ -1140,6 +1087,7 @@ resize();
 const startId = new URLSearchParams(location.search).get('model');
 loadModel(MODELS[startId] ? startId : DEFAULT_MODEL).then(() => {
   requestAnimationFrame(tick);
+  setTimeout(() => $('hint').classList.add('gone'), 10000);
 });
 window.__rts = {
   goExploded, goAssembled, setView, select, loadModel, toggleLabels, capture, project, saveImage,
