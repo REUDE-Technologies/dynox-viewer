@@ -17,10 +17,10 @@ const EX = {
   out_L: [0, BASE, 0], out_R: [0, BASE, 0], brace_SL: [0, BASE, 0], brace_SR: [0, BASE, 0],
   uclamp_F: [0, CLAMP, 0], uclamp_R: [0, CLAMP, 0], fclamp_L: [0, CLAMP, 0], fclamp_R: [0, CLAMP, 0],
   brace_FL: [0, 0, 130], brace_FR: [0, 0, 130], brace_RL: [0, 0, -130], brace_RR: [0, 0, -130],
-  daq: [0, 0, -150], daqcase: [0, 0, -150],
+  daq: [0, 0, -150], // always one closed unit: the circuit board is never shown
   vsupport: [0, HEAD, 0], vcell: [0, HEAD, 50], holder: [0, HEAD, 110], hcells: [0, HEAD, 200],
   plate: [0, HEAD, 290], vib: [0, HEAD - 70, 290], motor: [0, HEAD, 360], prop: [0, HEAD, 440],
-  rpm: [0, -20, 130], encl: [0, HEAD, 0],
+  rpm: [0, -20, 130], encl: [0, HEAD + 250, 0],
 };
 // Table layout: braces are rotated about their own axis to lie flat.
 const FLAT = {
@@ -32,7 +32,7 @@ const ORDER = [
   'brace_FL', 'brace_FR', 'brace_RL', 'brace_RR', 'brace_SL', 'brace_SR',
   'cross_F', 'cross_R', 'bridge_low', 'bridge_top', 'uclamp_F', 'uclamp_R', 'fclamp_L', 'fclamp_R',
   'encl', 'plate', 'holder', 'hcells', 'vcell', 'vsupport', 'motor', 'vib', 'rpm',
-  'daqcase', 'daq', 'handle_L', 'handle_R',
+  'daq', 'handle_L', 'handle_R',
 ];
 const pieces = ORDER.map((id) => ({ id, nodes: P[id], ex: EX[id] || [0, 0, 0], flat: FLAT[id] }));
 
@@ -50,8 +50,6 @@ export default {
     table: [-0.85, 1.25, 1.05],
   },
   explodeView: 'side',
-  // Enclosures are taken off in the exploded view so the parts inside can be seen.
-  hideExploded: ['encl', 'daqcase'],
   matOverrides: G.mats,
   sections: [
     { id: 'base', name: 'Base frame' },
@@ -248,7 +246,7 @@ export default {
     {
       s: 'head', name: 'Head enclosure', code: 'Back, upper and lower covers',
       qty: '1 set of 3', mat: 'cover', nodes: own('encl'),
-      summary: 'A box around the head bracket and load cells. It is taken off in the exploded view; select it here to see it.',
+      summary: 'A box around the head bracket and load cells, screwed to both pillars.',
       size: '251 × 227 × 197 mm',
       level: 'Standard',
       why: 'It shields the load cells and their wiring from dust, knocks and propeller wash.',
@@ -323,25 +321,17 @@ export default {
       ],
     },
     {
-      s: 'elec', name: 'ROTRIX DAQ board', code: 'STM32-based acquisition',
-      qty: 1, mat: 'pcb', nodes: own('daq'),
-      summary: 'The board that reads every sensor and streams live data to the ROTRIX software.',
-      size: '140 × 85 mm board',
+      s: 'elec', name: 'ROTRIX DAQ unit', code: 'STM32-based acquisition',
+      qty: 1, mat: 'case', nodes: own('daq'),
+      summary: 'The electronics box behind the pillars that reads every sensor and streams live data to the ROTRIX software.',
+      size: '144 × 89 × 40 mm',
       level: 'Critical',
       why: 'Every measurement passes through it on the way to your PC.',
       steps: [
+        'Fix the unit to the rear of the tower.',
         'Plug in the load-cell, RPM and vibration sensor leads.',
         'Connect it to the PC and confirm every sensor in ROTRIX.',
       ],
-    },
-    {
-      s: 'elec', name: 'DAQ enclosure', code: 'Housing for the DAQ board',
-      qty: 1, mat: 'case', nodes: own('daqcase'),
-      summary: 'The box behind the pillars that protects the DAQ board. It is taken off in the exploded view; select it here to see it.',
-      size: '144 × 89 × 40 mm',
-      level: 'Standard',
-      why: 'It keeps dust, knocks and propeller wash off the electronics.',
-      steps: ['Fix the base to the rear of the tower, fit the board on its spacers, then close the cover with its four screws.'],
     },
     {
       s: 'hw', kind: 'hw', name: '90° corner brackets', code: '40 series',
