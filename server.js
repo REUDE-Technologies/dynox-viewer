@@ -40,6 +40,10 @@ app.all(/^\/api(\/.*)?$/, async (req, res) => {
     if (!fs.existsSync(handlerPath)) {
       handlerPath = path.join(__dirname, pathname, 'index.js');
     }
+    if (!fs.existsSync(handlerPath)) {
+      // Same rule as Vercel: api/auth/[action].js answers /api/auth/<action>.
+      handlerPath = path.join(__dirname, path.dirname(pathname), '[action].js');
+    }
 
     if (fs.existsSync(handlerPath)) {
       const mod = await import(`file://${handlerPath}?t=${Date.now()}`);
