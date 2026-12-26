@@ -7,13 +7,15 @@ current view; and send a quote request (SRS form) to the REUDE sales team.
 
 ## Links to send customers
 
+The live site is **https://dynox.reude.tech/**. It shows the `main` branch and updates by itself after every merge.
+
 | Link | Opens |
 |---|---|
-| `https://<your-domain>/` | RTS Compact 5 |
-| `https://<your-domain>/?model=standard-10` | RTS Standard 10 |
-| `https://<your-domain>/?model=pro-20` | RTS Pro 20 |
-| `https://<your-domain>/?model=ultra-50` | RTS Ultra 50 |
-| `https://<your-domain>/?quote=1` | Quote request form (this is what the QR code opens) |
+| `https://dynox.reude.tech/` | RTS Compact 5 |
+| `https://dynox.reude.tech/?model=standard-10` | RTS Standard 10 |
+| `https://dynox.reude.tech/?model=pro-20` | RTS Pro 20 |
+| `https://dynox.reude.tech/?model=ultra-50` | RTS Ultra 50 |
+| `https://dynox.reude.tech/?quote=1` | Quote request form (this is what the QR code opens) |
 
 ## Folder layout
 
@@ -104,7 +106,7 @@ model, use the same two steps, then remove the numbers from its files in `models
 
 ## How the RTS Standard 10 model was built
 
-Source: the SolidWorks GLB export of the 10 kg stand (41 MB, not in this repo). Result: `model/rts-standard-10.glb` (1.1 MB).
+Source: the SolidWorks GLB export of the 10 kg stand, second version of 26 December 2026 (41 MB, not in this repo). Result: `model/rts-standard-10.glb` (1.1 MB).
 Run `npm install` in `tools/` first, then from a folder holding the export:
 
 ```

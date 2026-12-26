@@ -5,14 +5,17 @@ Every change to the viewer is recorded here, with the tools used to make it. New
 ## 26 December 2026 (branch `standard-10-without-sign-in`)
 
 ### Changed
+- RTS Standard 10: new design. The pillars are 640 mm long instead of 710 mm and end inside the head enclosure, the DAQ unit sits
+  2.5 mm lower with its cable ends, and the propeller is turned by half a revolution. All other parts are the same.
 - RTS Standard 10: the DAQ unit is one closed box in every view. Its circuit board is no longer in the model file, so it cannot
   show in Exploded, in Spread, through the connector openings or behind a see-through part. The connector ports stay.
 - RTS Standard 10: the head enclosure shows in the exploded view, lifted above the sensing head as on the RTS Pro 20.
-- `model/rts-standard-10.glb` is 1.1 MB, down from 2.8 MB.
+- `model/rts-standard-10.glb` is 1.1 MB, down from 2.8 MB in the first version.
 - RTS Pro 20: the 12 clamping wedges inside the 45° brace brackets are now listed under those brackets.
 - RTS Pro 20: T-slot sliding nuts are now 34 instead of 42.
-- The changed models load with a version tag (`?v=2` in their `url`), because browsers keep model files for a day. Raise the number
+- The changed models load with a version tag (`?v=2` or `?v=3` in their `url`), because browsers keep model files for a day. Raise the number
   whenever a model file changes.
+- `README.md` gives the live address, https://dynox.reude.tech/.
 
 ### Added
 - RTS Standard 10 (10 kgf): 3D model, component texts, exploded, table and wiring views, and a quote form option.
@@ -28,7 +31,8 @@ Every change to the viewer is recorded here, with the tools used to make it. New
 
 ### Tools
 - `tools/flatten.mjs`: splits meshes that carry several materials. The numbering of all other nodes is unchanged.
-- `tools/graft.mjs` with the new `tools/standard-10.graft.json`: removes the circuit board and simplifies heavy meshes.
+- `tools/graft.mjs` with the new `tools/standard-10.graft.json`: removes the circuit board and simplifies heavy meshes. The new design
+  has the same part order as the first, so the same list was used; it was checked against the new file.
 - `tools/graft.mjs` with the new `tools/pro-20-bracket-sets.graft.json`: removes the bracket sets and four old slot covers.
 - `tools/slotcovers.mjs`: used unchanged for the orange slot covers of both stands.
 

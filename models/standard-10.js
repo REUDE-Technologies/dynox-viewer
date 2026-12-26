@@ -40,7 +40,7 @@ export default {
   id: 'standard-10',
   title: 'RTS Standard 10',
   subtitle: '10 kgf thrust and torque stand',
-  url: 'model/rts-standard-10.glb?v=2',
+  url: 'model/rts-standard-10.glb?v=3',
   views: {
     iso: [-1, 0.55, 1.15],
     side: [-1, 0.05, 0.0001],
@@ -62,12 +62,12 @@ export default {
   // Cable runs for the wiring view (model coordinates, mm). Every run ends at the ROTRIX DAQ unit.
   wireRadius: 2.4,
   wires: [
-    { key: 'thrust', label: 'Thrust load cell', color: '#e8630a', pts: [[122, 612, 44], [120, 590, 25], [118, 540, 14], [118, 480, 10], [118, 462, -30], [118, 446, -58]] },
-    { key: 'torque', label: 'Torque load cells', color: '#1f5c99', pts: [[40, 708, 14], [60, 680, 10], [86, 640, 14], [96, 540, 14], [100, 480, 10], [102, 462, -30], [102, 446, -58]] },
-    { key: 'torque2', label: 'Torque load cells', color: '#1f5c99', pts: [[205, 708, 14], [185, 680, 10], [158, 640, 14], [148, 540, 14], [144, 480, 10], [136, 462, -30], [136, 446, -58]] },
-    { key: 'rpm', label: 'RPM sensor', color: '#2a9d8f', pts: [[122, 648, 190], [112, 606, 160], [110, 592, 80], [110, 588, 20], [110, 540, 16], [110, 480, 10], [110, 462, -30], [110, 446, -58]] },
-    { key: 'vib', label: 'Vibration sensor', color: '#8e5bd6', pts: [[122, 628, 146], [132, 600, 110], [132, 592, 60], [130, 588, 20], [128, 540, 16], [128, 480, 10], [127, 462, -30], [127, 446, -58]] },
-    { key: 'usb', label: 'USB to PC', color: '#4a5560', pts: [[120, 300, -60], [120, 220, -75], [120, 80, -130], [122, 52, -295], [122, 8, -400], [122, 8, -560]] },
+    { key: 'thrust', label: 'Thrust load cell', color: '#e8630a', pts: [[122, 612, 44], [120, 590, 25], [118, 540, 14], [118, 480, 10], [118, 462, -30], [118, 443.5, -58]] },
+    { key: 'torque', label: 'Torque load cells', color: '#1f5c99', pts: [[40, 708, 14], [60, 680, 10], [86, 640, 14], [96, 540, 14], [100, 480, 10], [102, 462, -30], [102, 443.5, -58]] },
+    { key: 'torque2', label: 'Torque load cells', color: '#1f5c99', pts: [[205, 708, 14], [185, 680, 10], [158, 640, 14], [148, 540, 14], [144, 480, 10], [136, 462, -30], [136, 443.5, -58]] },
+    { key: 'rpm', label: 'RPM sensor', color: '#2a9d8f', pts: [[122, 648, 190], [112, 606, 160], [110, 592, 80], [110, 588, 20], [110, 540, 16], [110, 480, 10], [110, 462, -30], [110, 443.5, -58]] },
+    { key: 'vib', label: 'Vibration sensor', color: '#8e5bd6', pts: [[122, 628, 146], [132, 600, 110], [132, 592, 60], [130, 588, 20], [128, 540, 16], [128, 480, 10], [127, 462, -30], [127, 443.5, -58]] },
+    { key: 'usb', label: 'USB to PC', color: '#4a5560', pts: [[120, 297.5, -60], [120, 220, -75], [120, 80, -130], [122, 52, -295], [122, 8, -400], [122, 8, -560]] },
   ],
   items: [
     {
@@ -130,7 +130,7 @@ export default {
       s: 'tower', name: 'Pillars', code: '40 × 80 aluminium extrusion',
       qty: 2, mat: 'alu', nodes: own('pillar_L', 'pillar_R'),
       summary: 'Twin upright columns that lift the motor clear of the floor.',
-      size: '40 × 80 × 710 mm',
+      size: '40 × 80 × 640 mm',
       material: 'Aluminium extrusion',
       level: 'Critical',
       why: 'They carry all the thrust down into the base. Pillars out of square tilt the thrust line.',
