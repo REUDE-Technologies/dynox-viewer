@@ -1,6 +1,6 @@
-// GET /api/specs?variant=5kgf|20kgf|50kgf
+// GET /api/specs?variant=5kgf|10kgf|20kgf|50kgf
 // Strictly gates specification data to authenticated sessions.
-// Validates variant against allowlist (5kgf, 20kgf, 50kgf) and returns 400 for anything else.
+// Validates variant against allowlist (5kgf, 10kgf, 20kgf, 50kgf) and returns 400 for anything else.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ import { db } from '../lib/db.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SPECS_PATH = path.resolve(__dirname, '..', 'data', 'specs.json');
 
-const ALLOWED_VARIANTS = ['5kgf', '20kgf', '50kgf'];
+const ALLOWED_VARIANTS = ['5kgf', '10kgf', '20kgf', '50kgf'];
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -28,8 +28,9 @@ export default async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   let variant = url.searchParams.get('variant') || url.searchParams.get('model');
 
-  // Support mapping if legacy compact-5, pro-20, ultra-50 passed
+  // Support mapping if model ids (compact-5, standard-10, pro-20, ultra-50) are passed
   if (variant === 'compact-5') variant = '5kgf';
+  if (variant === 'standard-10') variant = '10kgf';
   if (variant === 'pro-20') variant = '20kgf';
   if (variant === 'ultra-50') variant = '50kgf';
 

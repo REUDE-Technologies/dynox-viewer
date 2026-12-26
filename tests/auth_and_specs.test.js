@@ -120,6 +120,35 @@ test('Specs API validates variant allowlist and enforces auth', async () => {
   assert.ok(Array.isArray(responseData.mechanical));
 });
 
+test('RTS Standard 10 has its own specifications and never falls back to another stand', async () => {
+  const { default: specsHandler } = await import('../api/specs.js');
+  const { toCanonicalVariant } = await import('../specs.js');
+  assert.equal(toCanonicalVariant('compact-5'), '5kgf');
+  assert.equal(toCanonicalVariant('standard-10'), '10kgf');
+  assert.equal(toCanonicalVariant('10kgf'), '10kgf');
+  assert.equal(toCanonicalVariant('pro-20'), '20kgf');
+  assert.equal(toCanonicalVariant('ultra-50'), '50kgf');
+
+  const user = db.createUser({ email: `standard10_${Date.now()}@example.com`, name: 'Tester', emailVerified: true });
+  const session = db.createSession({ userId: user.id });
+  for (const variant of ['10kgf', 'standard-10']) {
+    let statusCode = 0;
+    let body = null;
+    const res = {
+      setHeader() {},
+      status(code) { statusCode = code; return this; },
+      json(data) { body = data; return this; }
+    };
+    await specsHandler({
+      method: 'GET',
+      url: `/api/specs?variant=${variant}`,
+      headers: { cookie: `dynox_session=${session.token}` }
+    }, res);
+    assert.equal(statusCode, 200);
+    assert.equal(body.variant, '10kgf');
+  }
+});
+
 test('Admin logs API protects /api/admin/logs with 403 for non-admins', async () => {
   const { default: adminLogsHandler } = await import('../api/admin/logs.js');
 

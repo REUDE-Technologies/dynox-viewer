@@ -4,7 +4,7 @@
 import { getCurrentUser, openAuthModal } from './auth.js';
 
 let drawerEl = null;
-let currentVariant = '5kgf'; // Single source of truth: '5kgf' | '20kgf' | '50kgf'
+let currentVariant = '5kgf'; // Single source of truth: '5kgf' | '10kgf' | '20kgf' | '50kgf'
 let activeAbortController = null;
 let lastFocus = null;
 
@@ -14,6 +14,7 @@ export function toCanonicalVariant(id) {
   const clean = String(id).toLowerCase().replace(/[^0-9a-z]/g, '');
   if (clean.includes('50') || clean === 'ultra50') return '50kgf';
   if (clean.includes('20') || clean === 'pro20') return '20kgf';
+  if (clean.includes('10') || clean === 'standard10') return '10kgf';
   return '5kgf';
 }
 

@@ -155,7 +155,7 @@ export function openQuote(modelId) {
   const dlg = $('quote');
   lastFocus = document.activeElement;
   const sel = $('qModel');
-  const map = { 'compact-5': 'RTS Compact 5 (5 kgf)', 'pro-20': 'RTS Pro 20 (20 kgf)', 'ultra-50': 'RTS Ultra 50 (50 kgf)' };
+  const map = { 'compact-5': 'RTS Compact 5 (5 kgf)', 'standard-10': 'RTS Standard 10 (10 kgf)', 'pro-20': 'RTS Pro 20 (20 kgf)', 'ultra-50': 'RTS Ultra 50 (50 kgf)' };
   if (modelId && map[modelId] && !sel.dataset.touched) sel.value = map[modelId];
 
   // Pre-fill user name, email and organisation if logged in

@@ -57,6 +57,57 @@
       { "param": "Safety", "spec": "Eye protection and a protective enclosure recommended during tests (confirm wording, TBD)" }
     ]
   },
+  "10kgf": {
+    "variant": "10kgf",
+    "title": "Technical Specifications, DYNOX 10 kgf",
+    "badge": "10 kgf",
+    "keyParameters": [
+      { "param": "Product", "spec": "Modular propulsion testing platform for drone motors and propulsion systems" },
+      { "param": "System", "spec": "10 kgf thrust test bed with integrated DAQ PCB module" },
+      { "param": "Thrust Capacity", "spec": "Up to 10 kgf" },
+      { "param": "Motor Type", "spec": "BLDC Motor (brushless DC)" },
+      { "param": "Parameters Measured", "spec": "Thrust · Torque · RPM · Vibration (other channels TBD)" },
+      { "param": "Sampling Period", "spec": "TBD" }
+    ],
+    "measurementRanges": [
+      { "param": "Thrust", "min": "0 kgf", "max": "10 kgf", "tolerance": "TBD", "unit": "kgf" },
+      { "param": "Torque", "min": "TBD", "max": "TBD", "tolerance": "TBD", "unit": "Nm" },
+      { "param": "RPM", "min": "TBD", "max": "TBD", "tolerance": "TBD", "unit": "RPM" },
+      { "param": "Vibration", "min": "TBD", "max": "TBD", "tolerance": "TBD", "unit": "g" }
+    ],
+    "mechanical": [
+      { "param": "Height", "spec": "750 mm (without propeller)" },
+      { "param": "Motor axis height", "spec": "718 mm" },
+      { "param": "Footprint (L × W)", "spec": "750 × 700 mm" },
+      { "param": "Weight", "spec": "TBD" },
+      { "param": "Frame material", "spec": "Aluminium extrusion" },
+      { "param": "Mounting / base", "spec": "Floor clamps on the base rails and outriggers; anchor details TBD" },
+      { "param": "Structure", "spec": "Modular frame" }
+    ],
+    "compatibility": [
+      { "param": "Motor type", "spec": "BLDC (brushless DC)" },
+      { "param": "Battery / voltage", "spec": "TBD" },
+      { "param": "Current", "spec": "TBD" },
+      { "param": "ESC", "spec": "TBD" },
+      { "param": "Motor mount", "spec": "Max motor size, screw size and spacing TBD" },
+      { "param": "Propeller", "spec": "Max propeller size TBD" },
+      { "param": "Software", "spec": "ROTRIX (monitoring and test control), ROTRIDASH (analytics and reports). Operating systems TBD." }
+    ],
+    "electronics": [
+      { "param": "Controller", "spec": "STM32 (ARM Cortex-M) microcontroller" },
+      { "param": "DAQ", "spec": "Custom PCB" },
+      { "param": "Load cells", "spec": "One thrust load cell and two torque load cells" },
+      { "param": "Vibration", "spec": "ADXL345 accelerometer" },
+      { "param": "Interfaces", "spec": "TBD" },
+      { "param": "Calibration standard", "spec": "TBD" }
+    ],
+    "included": [
+      { "param": "Included", "spec": "Thrust stand, DAQ PCB, sensors, ROTRIX software (confirm exact kit contents, TBD)" }
+    ],
+    "safety": [
+      { "param": "Safety", "spec": "Eye protection and a protective enclosure recommended during tests (confirm wording, TBD)" }
+    ]
+  },
   "20kgf": {
     "variant": "20kgf",
     "title": "Technical Specifications, DYNOX 20 kgf",

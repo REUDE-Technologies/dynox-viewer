@@ -1,7 +1,7 @@
 # DynoX 3D product viewer — REUDE Technologies
 
-Interactive viewer for the DynoX thrust stands: **RTS Compact 5** (5 kgf), **RTS Pro 20** (20 kgf)
-and **RTS Ultra 50** (50 kgf). Customers can rotate, zoom and pan; switch designs; see the exploded
+Interactive viewer for the DynoX thrust stands: **RTS Compact 5** (5 kgf), **RTS Standard 10** (10 kgf),
+**RTS Pro 20** (20 kgf) and **RTS Ultra 50** (50 kgf). Customers can rotate, zoom and pan; switch designs; see the exploded
 sub-assemblies; lay every component out on the table; download the user manual; save images of the
 current view; and send a quote request (SRS form) to the REUDE sales team.
 
@@ -10,6 +10,7 @@ current view; and send a quote request (SRS form) to the REUDE sales team.
 | Link | Opens |
 |---|---|
 | `https://<your-domain>/` | RTS Compact 5 |
+| `https://<your-domain>/?model=standard-10` | RTS Standard 10 |
 | `https://<your-domain>/?model=pro-20` | RTS Pro 20 |
 | `https://<your-domain>/?model=ultra-50` | RTS Ultra 50 |
 | `https://<your-domain>/?quote=1` | Quote request form (this is what the QR code opens) |
@@ -66,7 +67,8 @@ visitor's email app with the request filled in, addressed to both recipients.
 ## Viewer behaviour
 
 - **Auto-rotate** starts slowly whenever a design is opened and stops as soon as the visitor interacts. The Rotate button toggles it.
-- **Exploded** separates whole sub-assemblies in straight lines parallel to the side view.
+- **Exploded** separates whole sub-assemblies in straight lines parallel to the side view. Pieces listed in a model's
+  `hideExploded` (the head and DAQ enclosures of the RTS Standard 10) are taken off, and show while selected.
 - **Spread 0–100 %** moves every component together onto a work table; back to 0 % reassembles it.
 - **Wiring** shows the cable runs from every sensor to the ROTRIX DAQ unit, with a colour legend, on the assembled stand. The runs are listed as `wires` in each model file (model coordinates in mm).
 - **Components** lists part names only; quantities, sizes and materials are in the detail card that opens on a click.
@@ -77,7 +79,15 @@ Keyboard: E exploded, T table layout, L labels, F fit, Esc clear selection.
 
 ## Editing text
 
-Customer-facing component text is in `models/compact-5.js`, `models/pro-20.js` and `models/ultra-50.js`.
+Customer-facing component text is in `models/compact-5.js`, `models/standard-10.js`, `models/pro-20.js` and `models/ultra-50.js`.
+
+## RTS Standard 10: still to complete
+
+- **Specifications:** entries marked `TBD` under `10kgf` in `data/specs.json` need confirmed values.
+- **User manual:** none exists yet, so `api/datasheet.js` has no 10 kgf entry.
+- **Wiring view:** the cable routes in `models/standard-10.js` are illustrative. The CAD has no current sensor, so no
+  current-sensor or battery run is shown.
+- **Printable form:** `assets/DynoX-SRS-form.pdf` does not list this stand yet.
 
 ## Orange slot covers (REUDE standard)
 

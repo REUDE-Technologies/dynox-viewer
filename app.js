@@ -10,6 +10,7 @@ import { initSpecs, updateSpecVariant, setCurrentVariant, getCurrentVariant } fr
 
 const MODELS = {
   'compact-5': { label: 'RTS Compact 5', rating: '5 kgf', load: () => import('./models/compact-5.js') },
+  'standard-10': { label: 'RTS Standard 10', rating: '10 kgf', load: () => import('./models/standard-10.js') },
   'pro-20': { label: 'RTS Pro 20', rating: '20 kgf', load: () => import('./models/pro-20.js') },
   'ultra-50': { label: 'RTS Ultra 50', rating: '50 kgf', load: () => import('./models/ultra-50.js') },
 };
@@ -293,8 +294,10 @@ function build(gltf) {
   }
 
   // Materials, edges and picking data, per mesh.
+  const offWhenExploded = new Set(pieces.filter((p) => cfg.hideExploded?.includes(p.id)).flatMap((p) => p.meshes));
   for (const [i, m] of byIdx) {
     const key = matKeyFor(i);
+    m.userData.hideExploded = offWhenExploded.has(m);
     const spec = MATERIALS[key] || MATERIALS.alu;
     m.material = new THREE.MeshStandardMaterial({ color: spec.color, metalness: spec.metalness, roughness: spec.roughness, envMapIntensity: 0.9, side: THREE.DoubleSide });
     m.castShadow = true; m.receiveShadow = true;
@@ -473,6 +476,16 @@ function computeTableLayout(modelBox) {
 }
 
 // ---------- state ----------
+// Models can list enclosure pieces in `hideExploded`: they are taken off in the exploded view, come
+// back for the assembled and table views, and show again while they are the selected component.
+let enclosuresOff = false;
+function syncEnclosures() {
+  const off = !!cfg?.hideExploded && (eT > 0 || e > 0.02) && sT < 0.5 && s < 0.5;
+  if (off === enclosuresOff) return;
+  enclosuresOff = off;
+  refreshLook();
+}
+
 const _I = new THREE.Quaternion();
 function poseOf(p, ev, sv, pos, quat) {
   pos.copy(p.c0).addScaledVector(p.ex, ev);
@@ -491,6 +504,7 @@ function applyState() {
   ground.position.y = Math.min(0, boxAt(e, s, false).min.y - 0.5);
   $('spreadVal').textContent = `${Math.round(s * 100)}%`;
   updateWireVisibility();
+  syncEnclosures();
 }
 
 const _p = new THREE.Vector3(), _qq = new THREE.Quaternion(), _m = new THREE.Matrix4(), _one = new THREE.Vector3(1, 1, 1);
@@ -706,7 +720,7 @@ function refreshLook() {
     mat.opacity = ghost ? 0.18 : 1;
     mat.depthWrite = !ghost;
     m.castShadow = !ghost;
-    m.visible = !(isolate && selSet && !isSel);
+    m.visible = !(isolate && selSet && !isSel) && !(enclosuresOff && m.userData.hideExploded && !isSel);
     if (m.userData.edges) m.userData.edges.visible = showEdges && !ghost;
   }
   document.body.classList.toggle('has-sel', !!selected);
