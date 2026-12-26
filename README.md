@@ -67,8 +67,9 @@ visitor's email app with the request filled in, addressed to both recipients.
 ## Viewer behaviour
 
 - **Auto-rotate** starts slowly whenever a design is opened and stops as soon as the visitor interacts. The Rotate button toggles it.
-- **Exploded** separates whole sub-assemblies in straight lines parallel to the side view. Pieces listed in a model's
-  `hideExploded` (the head and DAQ enclosures of the RTS Standard 10) are taken off, and show while selected.
+- **Exploded** separates whole sub-assemblies in straight lines parallel to the side view.
+- **The DAQ unit is always one closed box.** Never show its circuit board: not in Exploded, not in Spread, not through the
+  connector openings.
 - **Spread 0–100 %** moves every component together onto a work table; back to 0 % reassembles it.
 - **Wiring** shows the cable runs from every sensor to the ROTRIX DAQ unit, with a colour legend, on the assembled stand. The runs are listed as `wires` in each model file (model coordinates in mm).
 - **Components** lists part names only; quantities, sizes and materials are in the detail card that opens on a click.
@@ -88,6 +89,26 @@ Customer-facing component text is in `models/compact-5.js`, `models/standard-10.
 - **Wiring view:** the cable routes in `models/standard-10.js` are illustrative. The CAD has no current sensor, so no
   current-sensor or battery run is shown.
 - **Printable form:** `assets/DynoX-SRS-form.pdf` does not list this stand yet.
+
+## How the RTS Standard 10 model was built
+
+Source: the SolidWorks GLB export of the 10 kg stand (41 MB, not in this repo). Result: `model/rts-standard-10.glb` (1.1 MB).
+Run `npm install` in `tools/` first, then from a folder holding the export:
+
+```
+node tools/flatten.mjs export.glb flat.glb names.json 1000
+node tools/graft.mjs tools/standard-10.graft.json
+node tools/slotcovers.mjs light.glb model/rts-standard-10.glb covers.json "0,1,2,3,89,90,91,92,93,94,95,116,117,1126,1130,1131"
+```
+
+| Step | What it does |
+|---|---|
+| `flatten.mjs` | One node `p<i>` per mesh, in millimetres, without CAD part names. Meshes with several materials are split. |
+| `graft.mjs` with `standard-10.graft.json` | Removes the DAQ circuit board (866 nodes), keeps its connector ports, and simplifies meshes above 6,000 triangles. Reads `flat.glb`, writes `light.glb`. |
+| `slotcovers.mjs` | Adds the orange slot covers. The numbers are the 16 extrusions. |
+
+`models/standard-10.nodes.js` maps the nodes to parts. Node numbers follow the order of the CAD export, so a new export
+needs a new removal list, extrusion list and node map.
 
 ## Orange slot covers (REUDE standard)
 
