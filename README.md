@@ -7,15 +7,17 @@ current view; and send a quote request (SRS form) to the REUDE sales team.
 
 ## Links to send customers
 
-The live site is **https://dynox.reude.tech/**. It shows the `main` branch and updates by itself after every merge.
+The live site is **https://dynox-rts.reude.tech/** and **https://dynox.reude.tech/**. Both show the `main` branch and update by
+themselves after every merge. DNS is at Hostinger (one `CNAME` record for each name); the addresses are set in Vercel under
+Settings → Domains of the `dynox-viewer` project.
 
 | Link | Opens |
 |---|---|
-| `https://dynox.reude.tech/` | RTS Compact 5 |
-| `https://dynox.reude.tech/?model=standard-10` | RTS Standard 10 |
-| `https://dynox.reude.tech/?model=pro-20` | RTS Pro 20 |
-| `https://dynox.reude.tech/?model=ultra-50` | RTS Ultra 50 |
-| `https://dynox.reude.tech/?quote=1` | Quote request form (this is what the QR code opens) |
+| `https://dynox-rts.reude.tech/` | RTS Compact 5 |
+| `https://dynox-rts.reude.tech/?model=standard-10` | RTS Standard 10 |
+| `https://dynox-rts.reude.tech/?model=pro-20` | RTS Pro 20 |
+| `https://dynox-rts.reude.tech/?model=ultra-50` | RTS Ultra 50 |
+| `https://dynox-rts.reude.tech/?quote=1` | Quote request form (this is what the QR code opens) |
 
 ## Folder layout
 
@@ -91,7 +93,7 @@ Customer-facing component text is in `models/compact-5.js`, `models/standard-10.
   current-sensor or battery run is shown.
 - **Printable form:** `assets/DynoX-SRS-form.pdf` does not list this stand yet.
 
-## How the angle bracket sets were taken off the RTS Pro 20
+## How the angle bracket sets and the loose bolt were taken off the RTS Pro 20
 
 Copy the model as it was before (commit `59b8b7c`) to `pro20-before.glb`, then run:
 
@@ -100,7 +102,7 @@ node tools/graft.mjs tools/pro-20-bracket-sets.graft.json
 node tools/slotcovers.mjs pro20-light.glb model/rts-pro-20.glb pro20-covers.json "0,3,1,2"
 ```
 
-The first step removes the bracket sets, their nuts and the slot covers of the rails and pillars. The second makes those four
+The first step removes the bracket sets, their nuts, one loose bolt and the slot covers of the rails and pillars. The second makes those four
 covers again without gaps. Their new node numbers (933 to 936) are in `COVERS` in `models/pro-20.js`. To take other parts off a
 model, use the same two steps, then remove the numbers from its files in `models/`.
 

@@ -49,7 +49,7 @@ export default {
   id: 'pro-20',
   title: 'RTS Pro 20',
   subtitle: '20 kgf thrust and torque stand',
-  url: 'model/rts-pro-20.glb?v=2',
+  url: 'model/rts-pro-20.glb?v=3',
   views: {
     iso: [-1, 0.55, 1.15],
     side: [-1, 0.05, 0.0001],
@@ -395,7 +395,7 @@ export default {
     },
     {
       s: 'hw', kind: 'hw', name: 'M8 button-head bolts', code: 'SKU-BB08M-0010',
-      qty: 49, mat: 'fastener', nodes: [...G.hw.bolt, ...G.hw.hscrew],
+      qty: 48, mat: 'fastener', nodes: [...G.hw.bolt, ...G.hw.hscrew],
       summary: 'Socket bolts that clamp the brackets to the profiles through the sliding nuts.',
       size: 'M8 × 10 mm',
       material: 'Steel, black oxide',

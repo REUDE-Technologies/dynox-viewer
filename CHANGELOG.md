@@ -2,7 +2,21 @@
 
 Every change to the viewer is recorded here, with the tools used to make it. Newest first.
 
-## 26 December 2026 (branch `standard-10-without-sign-in`)
+## 26 December 2026 (branch `remove-pro-20-loose-bolt`)
+
+### Removed
+- RTS Pro 20: one extra M8 button-head bolt that floated 48 mm behind the left pillar, between the handle and the head cover. The
+  parts list now shows 48 bolts instead of 49. All other fixings were measured and touch the part they belong to.
+
+### Changed
+- `README.md` gives both live addresses: https://dynox-rts.reude.tech/ (new) and https://dynox.reude.tech/. They show the same site.
+- The Pro 20 model loads with version tag `?v=3`.
+
+### Tools
+- `tools/graft.mjs`: the bolt (node 912) was added to `tools/pro-20-bracket-sets.graft.json`, then the model was made again from
+  the original with the steps in `README.md`.
+
+## 26 December 2026 (branch `standard-10-without-sign-in`, live since pull request #3)
 
 ### Changed
 - RTS Standard 10: new design. The pillars are 640 mm long instead of 710 mm and end inside the head enclosure, the DAQ unit sits
