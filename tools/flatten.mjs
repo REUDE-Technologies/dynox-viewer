@@ -23,6 +23,15 @@ for (const n of root.listNodes()) n.dispose();
 root.listCameras().forEach((c) => c.dispose());
 const ext = root.listExtensionsUsed().find((e) => e.extensionName === 'KHR_lights_punctual');
 if (ext) ext.dispose();
+// The viewer maps one mesh to each node, so a mesh with several materials is split. The extra
+// parts go at the end, which leaves the numbering of every other node unchanged.
+for (const it of [...items]) {
+  const extra = it.mesh.listPrimitives().slice(1);
+  if (!extra.length) continue;
+  const first = doc.createMesh(it.mesh.getName()).addPrimitive(it.mesh.listPrimitives()[0]);
+  for (const prim of extra) items.push({ ...it, mesh: doc.createMesh(it.mesh.getName()).addPrimitive(prim) });
+  it.mesh = first;
+}
 const names = [];
 items.forEach((it, i) => {
   const m = it.world.slice();
