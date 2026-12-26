@@ -7,13 +7,15 @@ current view; and send a quote request (SRS form) to the REUDE sales team.
 
 ## Links to send customers
 
+The live site is **https://dynox.reude.tech/**. It shows the `main` branch and updates by itself after every merge.
+
 | Link | Opens |
 |---|---|
-| `https://<your-domain>/` | RTS Compact 5 |
-| `https://<your-domain>/?model=standard-10` | RTS Standard 10 |
-| `https://<your-domain>/?model=pro-20` | RTS Pro 20 |
-| `https://<your-domain>/?model=ultra-50` | RTS Ultra 50 |
-| `https://<your-domain>/?quote=1` | Quote request form (this is what the QR code opens) |
+| `https://dynox.reude.tech/` | RTS Compact 5 |
+| `https://dynox.reude.tech/?model=standard-10` | RTS Standard 10 |
+| `https://dynox.reude.tech/?model=pro-20` | RTS Pro 20 |
+| `https://dynox.reude.tech/?model=ultra-50` | RTS Ultra 50 |
+| `https://dynox.reude.tech/?quote=1` | Quote request form (this is what the QR code opens) |
 
 ## Folder layout
 
@@ -67,8 +69,9 @@ visitor's email app with the request filled in, addressed to both recipients.
 ## Viewer behaviour
 
 - **Auto-rotate** starts slowly whenever a design is opened and stops as soon as the visitor interacts. The Rotate button toggles it.
-- **Exploded** separates whole sub-assemblies in straight lines parallel to the side view. Pieces listed in a model's
-  `hideExploded` (the head and DAQ enclosures of the RTS Standard 10) are taken off, and show while selected.
+- **Exploded** separates whole sub-assemblies in straight lines parallel to the side view.
+- **The DAQ unit is always one closed box.** Never show its circuit board: not in Exploded, not in Spread, not through the
+  connector openings.
 - **Spread 0–100 %** moves every component together onto a work table; back to 0 % reassembles it.
 - **Wiring** shows the cable runs from every sensor to the ROTRIX DAQ unit, with a colour legend, on the assembled stand. The runs are listed as `wires` in each model file (model coordinates in mm).
 - **Components** lists part names only; quantities, sizes and materials are in the detail card that opens on a click.
@@ -87,6 +90,39 @@ Customer-facing component text is in `models/compact-5.js`, `models/standard-10.
 - **Wiring view:** the cable routes in `models/standard-10.js` are illustrative. The CAD has no current sensor, so no
   current-sensor or battery run is shown.
 - **Printable form:** `assets/DynoX-SRS-form.pdf` does not list this stand yet.
+
+## How the angle bracket sets were taken off the RTS Pro 20
+
+Copy the model as it was before (commit `59b8b7c`) to `pro20-before.glb`, then run:
+
+```
+node tools/graft.mjs tools/pro-20-bracket-sets.graft.json
+node tools/slotcovers.mjs pro20-light.glb model/rts-pro-20.glb pro20-covers.json "0,3,1,2"
+```
+
+The first step removes the bracket sets, their nuts and the slot covers of the rails and pillars. The second makes those four
+covers again without gaps. Their new node numbers (933 to 936) are in `COVERS` in `models/pro-20.js`. To take other parts off a
+model, use the same two steps, then remove the numbers from its files in `models/`.
+
+## How the RTS Standard 10 model was built
+
+Source: the SolidWorks GLB export of the 10 kg stand, second version of 26 December 2026 (41 MB, not in this repo). Result: `model/rts-standard-10.glb` (1.1 MB).
+Run `npm install` in `tools/` first, then from a folder holding the export:
+
+```
+node tools/flatten.mjs export.glb flat.glb names.json 1000
+node tools/graft.mjs tools/standard-10.graft.json
+node tools/slotcovers.mjs light.glb model/rts-standard-10.glb covers.json "0,1,2,3,89,90,91,92,93,94,95,116,117,1126,1130,1131"
+```
+
+| Step | What it does |
+|---|---|
+| `flatten.mjs` | One node `p<i>` per mesh, in millimetres, without CAD part names. Meshes with several materials are split. |
+| `graft.mjs` with `standard-10.graft.json` | Removes the DAQ circuit board (866 nodes), keeps its connector ports, and simplifies meshes above 6,000 triangles. Reads `flat.glb`, writes `light.glb`. |
+| `slotcovers.mjs` | Adds the orange slot covers. The numbers are the 16 extrusions. |
+
+`models/standard-10.nodes.js` maps the nodes to parts. Node numbers follow the order of the CAD export, so a new export
+needs a new removal list, extrusion list and node map.
 
 ## Orange slot covers (REUDE standard)
 
