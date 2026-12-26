@@ -5,7 +5,7 @@
 import G from './pro-20.nodes.js';
 
 // Orange slot-cover strips (one mesh per extrusion, appended to the GLB) travel with their profile.
-const COVERS = { rail_L: 915, rail_R: 916, pillar_L: 917, pillar_R: 918, out_L: 919, out_R: 920, strut_FL: 921, strut_SL: 922,
+const COVERS = { rail_L: 933, rail_R: 934, pillar_L: 935, pillar_R: 936, out_L: 919, out_R: 920, strut_FL: 921, strut_SL: 922,
   strut_FR: 923, strut_RL: 924, strut_RR: 925, strut_SR: 926, bridge_low: 927, xj_front: 928, xj_rear: 929 };
 // Current sensor module (grafted from the RTS Ultra 50 model) on the right pillar, below the handle.
 const CURRENT = [930, 931, 932];
@@ -372,7 +372,7 @@ export default {
     },
     {
       s: 'hw', kind: 'hw', name: '45° brace brackets', code: 'Diagonal end brackets',
-      qty: 12, mat: 'bracket', nodes: G.hw.ab45big,
+      qty: 12, mat: 'bracket', nodes: [...G.hw.ab45big, ...G.hw.wedge],
       summary: 'Angled brackets that fix both ends of each diagonal brace.',
       size: '35 × 58 × 80 mm',
       material: 'Die-cast aluminium',
@@ -381,18 +381,8 @@ export default {
       steps: ['Fit to the brace ends first, then bolt into the base and pillar slots.'],
     },
     {
-      s: 'hw', kind: 'hw', name: '45° angle bracket sets', code: 'SKU-AB45L-0005',
-      qty: '8 sets', mat: 'bracket', nodes: [...G.hw.ab45, ...G.hw.washer],
-      summary: 'Small angle brackets with clamping wedges at the rail ends and on the pillars.',
-      size: 'About 21 × 24 × 24 mm',
-      material: 'Die-cast aluminium with steel bolt and washer',
-      level: 'Standard',
-      why: 'They lock secondary joints against slip under vibration.',
-      steps: ['Fit with the wedge seated in the profile slot and tighten the bolt firmly.'],
-    },
-    {
       s: 'hw', kind: 'hw', name: 'T-slot sliding nuts', code: 'SKU-SN90T-0019',
-      qty: 42, mat: 'fastener', nodes: G.hw.tnut,
+      qty: 34, mat: 'fastener', nodes: G.hw.tnut,
       summary: 'Nuts that slide inside the profile slots and receive every bracket bolt.',
       size: '19.5 × 19.5 × 9.5 mm',
       material: 'Zinc-plated steel',

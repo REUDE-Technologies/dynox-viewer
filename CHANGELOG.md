@@ -9,16 +9,26 @@ Every change to the viewer is recorded here, with the tools used to make it. New
   show in Exploded, in Spread, through the connector openings or behind a see-through part. The connector ports stay.
 - RTS Standard 10: the head enclosure shows in the exploded view, lifted above the sensing head as on the RTS Pro 20.
 - `model/rts-standard-10.glb` is 1.1 MB, down from 2.8 MB.
+- RTS Pro 20: the 12 clamping wedges inside the 45° brace brackets are now listed under those brackets.
+- RTS Pro 20: T-slot sliding nuts are now 34 instead of 42.
 
 ### Added
 - RTS Standard 10 (10 kgf): 3D model, component texts, exploded, table and wiring views, and a quote form option.
 - This changelog, and the build steps of the 10 kg model in `README.md`.
 
 ### Removed
+- RTS Pro 20: the 8 small 45° angle bracket sets (SKU-AB45L-0005) at the rail ends and on the pillars, with their washers and
+  8 slot nuts. The orange slot covers of both rails and both pillars were made again, so no gaps are left.
 - Google sign-in and the specifications pages, for now. Accounts were stored in a temporary folder that Vercel does not keep. The
   code is on the `add-rts-standard-10` branch and can return once accounts are stored in a database.
+- The new RTS Pro 20 design, for now. It was part of the sign-in commit, so this branch has the Pro 20 that is live today. The new
+  design is on `add-rts-standard-10` too.
 
 ### Tools
 - `tools/flatten.mjs`: splits meshes that carry several materials. The numbering of all other nodes is unchanged.
 - `tools/graft.mjs` with the new `tools/standard-10.graft.json`: removes the circuit board and simplifies heavy meshes.
-- `tools/slotcovers.mjs`: used unchanged for the orange slot covers.
+- `tools/graft.mjs` with the new `tools/pro-20-bracket-sets.graft.json`: removes the bracket sets and four old slot covers.
+- `tools/slotcovers.mjs`: used unchanged for the orange slot covers of both stands.
+
+### Documents to update
+- `manuals/DynoX-RTS-Pro-20-User-Manual.pdf` still lists the 45° angle bracket sets on page 11.

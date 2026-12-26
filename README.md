@@ -89,6 +89,19 @@ Customer-facing component text is in `models/compact-5.js`, `models/standard-10.
   current-sensor or battery run is shown.
 - **Printable form:** `assets/DynoX-SRS-form.pdf` does not list this stand yet.
 
+## How the angle bracket sets were taken off the RTS Pro 20
+
+Copy the model as it was before (commit `59b8b7c`) to `pro20-before.glb`, then run:
+
+```
+node tools/graft.mjs tools/pro-20-bracket-sets.graft.json
+node tools/slotcovers.mjs pro20-light.glb model/rts-pro-20.glb pro20-covers.json "0,3,1,2"
+```
+
+The first step removes the bracket sets, their nuts and the slot covers of the rails and pillars. The second makes those four
+covers again without gaps. Their new node numbers (933 to 936) are in `COVERS` in `models/pro-20.js`. To take other parts off a
+model, use the same two steps, then remove the numbers from its files in `models/`.
+
 ## How the RTS Standard 10 model was built
 
 Source: the SolidWorks GLB export of the 10 kg stand (41 MB, not in this repo). Result: `model/rts-standard-10.glb` (1.1 MB).
