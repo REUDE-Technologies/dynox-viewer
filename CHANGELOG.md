@@ -11,6 +11,8 @@ Every change to the viewer is recorded here, with the tools used to make it. New
 - `model/rts-standard-10.glb` is 1.1 MB, down from 2.8 MB.
 - RTS Pro 20: the 12 clamping wedges inside the 45° brace brackets are now listed under those brackets.
 - RTS Pro 20: T-slot sliding nuts are now 34 instead of 42.
+- The changed models load with a version tag (`?v=2` in their `url`), because browsers keep model files for a day. Raise the number
+  whenever a model file changes.
 
 ### Added
 - RTS Standard 10 (10 kgf): 3D model, component texts, exploded, table and wiring views, and a quote form option.

@@ -49,7 +49,7 @@ export default {
   id: 'pro-20',
   title: 'RTS Pro 20',
   subtitle: '20 kgf thrust and torque stand',
-  url: 'model/rts-pro-20.glb',
+  url: 'model/rts-pro-20.glb?v=2',
   views: {
     iso: [-1, 0.55, 1.15],
     side: [-1, 0.05, 0.0001],

@@ -40,7 +40,7 @@ export default {
   id: 'standard-10',
   title: 'RTS Standard 10',
   subtitle: '10 kgf thrust and torque stand',
-  url: 'model/rts-standard-10.glb',
+  url: 'model/rts-standard-10.glb?v=2',
   views: {
     iso: [-1, 0.55, 1.15],
     side: [-1, 0.05, 0.0001],
