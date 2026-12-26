@@ -5,6 +5,8 @@ Every change to the viewer is recorded here, with the tools used to make it. New
 ## 26 December 2026 (branch `add-rts-standard-10`, with sign-in)
 
 ### Changed
+- RTS Standard 10: new design. The pillars are 640 mm long instead of 710 mm and end inside the head enclosure, the DAQ unit sits
+  2.5 mm lower with its cable ends, and the propeller is turned by half a revolution. All other parts are the same.
 - RTS Standard 10: the DAQ unit is one closed box in every view. Its circuit board is no longer in the model file, so it cannot
   show in Exploded, in Spread, through the connector openings or behind a see-through part. The connector ports stay.
 - RTS Standard 10: the head enclosure shows in the exploded view, lifted above the sensing head as on the RTS Pro 20.
